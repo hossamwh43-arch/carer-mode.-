@@ -28,6 +28,7 @@ def run(vw, reduce=False):
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': vw, 'height': 844}, locale='ar', device_scale_factor=2, reduced_motion='reduce' if reduce else 'no-preference')
+        ctx.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
         page = ctx.new_page(); page.set_default_timeout(30000); attach_errors(page)
         open_live(page)
         ev(page, "(()=>{const m=G.S.active.m; const k=m.xi[m.side].findIndex(x=>x.slot==='CM'||x.slot==='CAM'||x.slot==='CDM'); if(k>=0 && !m.xi[m.side].some(x=>x.id===G.S.user)){ const old=m.xi[m.side][k]; m.xi[m.side][k]={id:G.S.user,slot:old.slot}; } G.UI.render()})()")
@@ -120,6 +121,7 @@ def failover():
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='ar')
+        ctx.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
         page = ctx.new_page(); page.set_default_timeout(30000); attach_errors(page)
         open_live(page)
         ev(page, "G.Stadium.project = () => { throw new Error('boom') }")
