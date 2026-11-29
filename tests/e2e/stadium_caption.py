@@ -10,6 +10,7 @@ VW = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': VW, 'height': 844}, locale='ar', device_scale_factor=2)
+    ctx.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
     page = ctx.new_page(); page.set_default_timeout(30000); attach_errors(page)
     # تسجيل كل قيم ctx.font المضبوطة قبل أن تُحمَّل الصفحة (لفحص خطوط الأسماء والأرقام)
     page.add_init_script("""(()=>{ window.__fonts = new Set(); const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font'); Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', { get(){ return d.get.call(this) }, set(v){ try{ window.__fonts.add(String(v)) }catch(e){} d.set.call(this, v) }, configurable: true }) })()""")

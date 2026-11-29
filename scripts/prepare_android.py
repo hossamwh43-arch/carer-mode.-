@@ -4,7 +4,7 @@
   - الأيقونات (من www/icons/icon-512.png) بنفس أحجام ملفات القالب الموجودة
   - شاشة البداية الداكنة بدل شاشة Capacitor البيضاء
   - ألوان شريط الحالة وشريط التنقل
-  - اتجاه عمودي فقط
+  - الاتجاه: يتبع تدوير الجهاز (عمودي/أفقي) مع منع إعادة إنشاء النشاط عند الدوران
   - إذن الاهتزاز (VIBRATE) لمؤثرات اللعبة
   - رقم الإصدار (versionCode) من رقم تشغيل البناء
 
@@ -150,15 +150,32 @@ def bars():
             write(p, s)
 
 
-@step("الاتجاه العمودي")
+@step("الاتجاه (يتبع تدوير الجهاز)")
 def orient():
+    # Build 37: التخطيط الأفقي مدعوم. fullUser = يتبع إعداد «التدوير التلقائي» للمستخدم (عمودي/أفقي/معكوس) بدل قفل العمودي.
     p = os.path.join(ANDROID, "app", "src", "main", "AndroidManifest.xml")
     s = read(p)
-    if "screenOrientation" not in s:
-        s2 = s.replace("<activity", '<activity\n            android:screenOrientation="portrait"', 1)
-        if s2 == s:
-            raise RuntimeError("لم أجد <activity>")
-        write(p, s2)
+    m = re.search(r"<activity\b[^>]*>", s)
+    if not m:
+        raise RuntimeError("لم أجد <activity>")
+    tag = m.group(0)
+    new = tag
+    if "screenOrientation" in new:
+        new = re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="fullUser"', new)
+    else:
+        new = new.replace("<activity", '<activity\n            android:screenOrientation="fullUser"', 1)
+    # الدوران يجب ألا يعيد إنشاء النشاط (يُعاد تحميل الصفحة ويضيع مسار الشاشة): نتأكد أن configChanges تشمل الاتجاه والحجم
+    need = ["orientation", "screenSize", "smallestScreenSize", "screenLayout", "keyboardHidden"]
+    cc = re.search(r'android:configChanges="([^"]*)"', new)
+    if cc:
+        have = cc.group(1).split("|")
+        add = [n for n in need if n not in have]
+        if add:
+            new = new.replace(cc.group(0), 'android:configChanges="' + "|".join(have + add) + '"', 1)
+    else:
+        new = new.replace("<activity", '<activity\n            android:configChanges="' + "|".join(need) + '"', 1)
+    if new != tag:
+        write(p, s.replace(tag, new, 1))
 
 
 @step("إذن الاهتزاز")

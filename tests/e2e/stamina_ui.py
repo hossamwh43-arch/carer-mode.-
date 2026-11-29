@@ -12,6 +12,7 @@ def run(vw):
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': vw, 'height': 844}, locale='ar', device_scale_factor=2)
+        ctx.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
         page = ctx.new_page(); page.set_default_timeout(30000); attach_errors(page)
         new_game(page)
         # 1) صفحة التدريب: البطاقة الجديدة بأرقام فعلية

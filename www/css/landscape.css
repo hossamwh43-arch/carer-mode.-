@@ -1,0 +1,129 @@
+/* landscape.css — Build 37: التخطيط الأفقي (هاتف/تابلت) + تخفيف التأثيرات الثقيلة أثناء التمرير.
+   يعمل فقط حين يكون العرض أكبر من 640px بالاتجاه الأفقي؛ العمودي كما كان تمامًا (لا تغيير فيه).
+   الفكرة: شريط تنقل جانبي (يمين في RTL) بدل الشريط السفلي، شريط علوي نحيف، محتوى بأعمدة تتكيف مع العرض،
+   نوافذ في الوسط بدل لوح سفلي، وشاشة مباراة بعمودين. المحتوى والأحداث والحفظ لم تتغير. */
+
+:root { --safe-ls: env(safe-area-inset-left); --safe-rs: env(safe-area-inset-right); }
+
+/* تخفيف التمرير (كل الاتجاهات): الشريط اللاصق كان يطمس الخلفية مع كل إطار تمرير */
+.sw { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(6 10 21 / .98); }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  :root { --rail: 76px; --pad: 14px; --lw: 1180px; }
+
+  /* ---------- الشريط العلوي: نحيف ويبدأ بعد الشريط الجانبي ---------- */
+  .topbar { inset-inline-start: 0; inset-inline-end: 0; height: calc(46px + var(--safe-t)); padding-inline-end: calc(10px + var(--safe-ls)); }
+  html.has-rail .topbar { inset-inline-start: calc(var(--rail) + var(--safe-rs)); }
+  .top-title { font-size: 15px; }
+  .icon-btn { width: var(--h-s); height: var(--h-s); font-size: 20px; }
+  .tb-side { min-width: 44px; }
+  .notif { inset-inline-start: calc(64px + var(--safe-rs)); inset-inline-end: calc(64px + var(--safe-ls)); top: calc(var(--safe-t) + 4px); }
+  html.has-rail .notif { inset-inline-start: calc(var(--rail) + 64px + var(--safe-rs)); }
+
+  /* ---------- الشريط الجانبي (بدل التنقل السفلي) ---------- */
+  .bottomnav { top: 0; bottom: 0; inset-inline-start: 0; inset-inline-end: auto; width: calc(var(--rail) + var(--safe-rs)); height: auto; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px;
+    padding: calc(8px + var(--safe-t)) 6px calc(8px + var(--safe-b)); padding-inline-start: calc(6px + var(--safe-rs)); border-top: 0; border-inline-end: var(--hair) solid var(--line2);
+    background: linear-gradient(270deg, rgb(10 16 33 / .99), rgb(5 8 17 / .99)); box-shadow: -10px 0 28px rgb(0 0 0 / .45), inset -1px 0 0 rgb(255 255 255 / .04); overflow-y: auto; scrollbar-width: none; }
+  .bottomnav::-webkit-scrollbar { display: none; }
+  .bottomnav button { flex: none; width: 100%; max-width: none; min-height: 54px; padding: 6px 0 4px; justify-content: center; gap: 2px; }
+  .bottomnav button small { font-size: 11px; }
+  .bottomnav button.on::before { top: 16%; bottom: 16%; inset-inline: auto; inset-inline-start: -6px; width: 3px; height: auto; border-radius: var(--r-xs); }
+  .bottomnav button.bn-mid .bn-ic { width: 46px; height: 32px; margin-top: 0; border-radius: var(--r-m); font-size: 24px; box-shadow: 0 6px 14px rgb(var(--cc-rgb) / .35), inset 0 1px 0 rgb(255 255 255 / .4); }
+  .bottomnav button.bn-mid.on .bn-ic { box-shadow: 0 6px 18px rgb(var(--cc-rgb) / .6), 0 0 0 2px rgb(var(--cc-rgb) / .5), inset 0 1px 0 rgb(255 255 255 / .4); }
+  .bn-mid small { margin-top: 0; }
+
+  /* ---------- المحتوى: عرض كامل بأعمدة، متمركز بحدّ أقصى ---------- */
+  .app { --gut: max(var(--pad), calc((100vw - var(--lw) - var(--rail)) / 2)); max-width: none; margin: 0;
+    padding: calc(56px + var(--safe-t)) calc(var(--gut) + var(--safe-rs)) 28px calc(var(--gut) + var(--safe-ls)); /* الحواف فيزيائية: يمين = جهة الشريط الجانبي (RTL) */
+    column-width: 300px; column-gap: 16px; }
+  html.has-rail .app { padding-inline-start: calc(var(--rail) + var(--safe-rs) + var(--gut)); }
+  .app.nonav { padding-top: calc(12px + var(--safe-t)); padding-bottom: 20px; }
+  .app.nobot { padding-bottom: 20px; }
+  .app > * { break-inside: avoid; }
+  /* عناصر بعرض كامل تقطع الأعمدة: شرائط التبويب، الأغلفة، العناوين، الشرائط الأفقية */
+  .app > .sw, .app > .cine, .app > .kpi-row, .app > .lg-hd, .app > .zkey, .app > .nws-mast, .app > .nws-bar, .app > .nws-tick,
+  .app > .cup-hero, .app > .wr-hero, .app > .notice, .app > .fcw, .app > .grid3.kpis, .app > .vault, .app > .tiles, .app > .more-foot { column-span: all; }
+  .app > .sec-h, .app > .sec-h2, .app > h4 { break-after: avoid; }
+  .app > .tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .app > .kpi-row, .app > .grid3.kpis { margin-bottom: 12px; }
+  /* الجداول الطويلة: عمود واحد مريح القراءة بدل تمزيقها بين أعمدة */
+  .app[data-cols="1"] { --lw: 860px; column-count: 1; column-width: auto; }
+  /* الغلاف: أنحف بالأفقي */
+  .cine { min-height: 210px; margin-inline: 0; border-radius: var(--cut-xl); }
+  .cine-body { min-height: 120px; }
+  .sw { top: calc(46px + var(--safe-t)); margin-inline: calc(var(--pad) * -1); }
+  .app > .sw { margin-top: -8px; }
+
+  /* ---------- النوافذ: وسط الشاشة بدل لوح سفلي ---------- */
+  .sheet-wrap { align-items: center; padding: 8px calc(8px + var(--safe-ls)) 8px calc(8px + var(--safe-rs)); }
+  .sheet { max-width: 640px; max-height: calc(100vh - 16px); border-radius: var(--r-xl); border-bottom: var(--hair) solid var(--line2); padding-bottom: 20px; animation: sheetPop .18s ease-out; box-shadow: 0 24px 60px rgb(0 0 0 / .6); }
+  .sheet::before { display: none; }
+  @keyframes sheetPop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+
+  /* ---------- شاشة المباراة: عمودان (الحالة + التحكم | سجل الأحداث) ---------- */
+  .app[data-scr="match"] { display: grid; column-width: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-content: start; }
+  .app[data-scr="match"] > * { grid-column: 1; min-width: 0; }
+  .app[data-scr="match"] > #mvMoment { grid-column: 1 / -1; }
+  .app[data-scr="match"] > #mvStage { grid-column: 1 / -1; }
+  .app[data-scr="match"] > #mvFeedCard { grid-column: 2; grid-row: 2 / span 3; align-self: start; position: sticky; top: calc(56px + var(--safe-t)); max-height: calc(100vh - 70px - var(--safe-t)); display: flex; flex-direction: column; overflow: hidden; }
+  .app[data-scr="match"] > #mvFeedCard .feed { flex: 1; max-height: none; overflow-y: auto; }
+  .app[data-scr="match"] > #mvHead, .app[data-scr="match"] > #mvCtl { grid-row: auto; }
+  .mv-hero .score .sc { font-size: 44px; }
+  .mv-hero { padding-block: 8px; }
+  .mvb { min-height: 56px; } .mvb2 { min-height: 40px; }
+
+  /* ---------- المشاهد السينمائية: تتسع في الارتفاع القصير ---------- */
+  .scn { padding: 16px 36px; }
+  .scn-bar { height: 5%; }
+}
+
+/* ارتفاع قصير جدًا (هاتف أفقي): ضغط إضافي */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 460px) {
+  .app { padding-top: calc(52px + var(--safe-t)); }
+  .scn-in { gap: 6px; max-width: 760px; }
+  .scn-shirt { width: 74px; height: 82px; }
+  .scn-l { font-size: 13px; line-height: 1.45; }
+  .scn-pod { padding: 6px 10px; } .scn-pod b { font-size: 14px; }
+  .scn-trophy svg, .scn-trophy img { max-height: 120px; width: auto; }
+}
+
+/* مباراة مباشرة بارتفاع قصير: بطاقة الحالة والتحكم معًا على شاشة واحدة بلا تمرير (الإحصاءات الكاملة متاحة من نافذة «إحصاءات المباراة») */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 460px) {
+  .app[data-scr="match"] .mv-hero { padding-block: 6px; }
+  .app[data-scr="match"] .mv-hero .score { margin: 2px 0 0; }
+  .app[data-scr="match"] .mv-hero .score .sc { font-size: 38px; min-width: 96px; }
+  .app[data-scr="match"] .mv-hero .score .tm .badge, .app[data-scr="match"] .mv-hero .score .tm svg { width: 40px; height: 40px; }
+  .app[data-scr="match"] .mvh-st { display: none; }
+  .app[data-scr="match"] .mvb { min-height: 46px; }
+  .app[data-scr="match"] .mvb2 { min-height: 36px; font-size: 13px; }
+  .app[data-scr="match"] .mvc, .app[data-scr="match"] .mvc2, .app[data-scr="match"] .mvc3 { gap: 6px; margin-top: 6px; }
+  .app[data-scr="match"] #mvCtl { margin-bottom: 6px; }
+  .app[data-scr="match"] .mvcoach { display: none; }
+}
+
+/* المشاهد السينمائية في الأفقي: زر المتابعة مضغوط في الأسفل بدل شريط عريض يغطي المحتوى */
+@media (orientation: landscape) and (min-width: 640px) {
+  .scn { padding: 12px 36px 70px; }
+  .scn-go { left: 50%; right: auto; width: min(340px, 56%); transform: translateX(-50%); inset-block-end: 14px; min-height: 46px; font-size: 15px; animation-name: scnUpC; }
+  @keyframes scnUpC { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .scn-skip { inset-block-start: calc(5% + 6px); min-height: 40px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 460px) {
+  .scn { padding: 10px 28px 62px; }
+  .scn-in { gap: 4px; }
+  .scn-l .big { font-size: 22px; line-height: 1.2; }
+  .scn-crest svg, .scn-crest .badge { width: 56px; height: 56px; }
+  .scn-trophy .scn-tr, .scn-trophy .tra { width: 90px; height: 98px; }
+  .scn-mic { width: 46px; height: 46px; } .scn-mic .ic { width: 22px; height: 22px; }
+  .scn-podium { flex-direction: row; flex-wrap: wrap; gap: 6px; } .scn-pod { flex: 1 1 30%; min-width: 150px; }
+  .scn-vs { padding: 8px 14px; } .scn-vs span { max-width: 140px; }
+  .scn-beam { height: 300px; top: -40px; }
+  .scn-bar { height: 4%; }
+}
+
+/* لمحة سريعة / بطاقات القرارات: بالعرض الواسع تتحول لشبكة تظهر كلها بدل قصّها عند حافة العمود (سكك الأخبار تبقى قابلة للسحب كما هي) */
+@media (orientation: landscape) and (min-width: 640px) {
+  .snap, .dcs-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; overflow: visible; margin-inline: 0; padding: 2px 0 8px; scroll-snap-type: none; }
+  .snap > .gl { width: auto; min-width: 0; }
+  .dcs { flex: none; min-width: 0; }
+}

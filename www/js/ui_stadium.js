@@ -131,7 +131,8 @@
   function resize() {
     if (!st) return;
     const w = Math.max(240, Math.round(st.host.clientWidth || 340)), mini = st.pend;
-    const h = Math.round(w * (mini ? 0.44 : 0.64));
+    // أفقيًا (ارتفاع قصير) لا يتجاوز الملعب ~58% من ارتفاع الشاشة كي تبقى أزرار التحكم ظاهرة (الملعب معلَّق حاليًا؛ الكود محفوظ)
+    const h = Math.round(Math.min(w * (mini ? 0.44 : 0.64), mini ? 1e5 : Math.max(150, (window.innerHeight || 800) * 0.58)));
     const dpr = st.q > 0 ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     st.W = w; st.H = h; st.dpr = dpr;
     st.canvas.width = Math.round(w * dpr); st.canvas.height = Math.round(h * dpr);

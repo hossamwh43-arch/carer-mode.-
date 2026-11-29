@@ -132,7 +132,9 @@
     const P = UI.prefs;
     const tgl = (k, on, title, sub) => '<div class="setrow"><div>' + title + '<small>' + sub + '</small></div><button class="tgl ' + (on ? 'on' : '') + '" data-a="prefToggle" data-v="' + k + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + title + '"></button></div>';
     h += '<div class="card"><h3>🎬 عرض المباراة</h3>' +
-      tgl('stage', P.stage !== false, 'الملعب المرئي (رسوم متحركة)', 'أوقفه إن شعرت ببطء أو سخونة: تبقى المباراة كاملة بأحداثها ونتيجتها بدون رسم الملعب') + '</div>';
+      (UI.stageSuspended && UI.stageSuspended()
+        ? '<div class="setrow"><div>الملعب المرئي (رسوم متحركة)<small>معلَّق مؤقتًا: المباراة تعمل بالوضع الخفيف (نتيجة وقرارات وسجل أحداث نصي) وأخفّ على الهاتف. الشيفرة محفوظة وتُعاد لاحقًا.</small></div><span class="pill">معلَّق</span></div>'
+        : tgl('stage', P.stage !== false, 'الملعب المرئي (رسوم متحركة)', 'أوقفه إن شعرت ببطء أو سخونة: تبقى المباراة كاملة بأحداثها ونتيجتها بدون رسم الملعب')) + '</div>';
     const qp = UI.qualityPref ? UI.qualityPref() : 'auto', qn = { auto: 'تلقائي (' + (UI.quality && UI.quality() === 'low' ? 'منخفضة على جهازك' : 'عالية على جهازك') + ')', high: 'عالية', low: 'منخفضة' };
     h += '<div class="card"><h3>✨ جودة الرسوميات والحركة</h3><p class="sm mut">المنخفضة تُلغي الحركات والعدّادات والصدى الصوتي وتخفّف الجهد على الهاتف. الحالي: ' + qn[qp] + '</p><div class="chips" role="radiogroup">' +
       ['auto', 'high', 'low'].map((k) => '<button class="chip ' + (qp === k ? 'on' : '') + '" data-a="qualitySet" data-v="' + k + '" role="radio" aria-checked="' + (qp === k) + '">' + ({ auto: 'تلقائي', high: 'عالية', low: 'منخفضة' })[k] + '</button>').join('') + '</div></div>';

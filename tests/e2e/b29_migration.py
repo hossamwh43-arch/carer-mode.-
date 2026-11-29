@@ -10,6 +10,7 @@ if(G.S.intl&&!G.S.intl.done)G.Intl.autoFinish();const rr=G.Season.rollover();if(
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     c1 = b.new_context(viewport={'width': 390, 'height': 844}, locale='ar'); old = c1.new_page(); old.set_default_timeout(30000)
+    c1.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
     old.goto(OLD_URL); old.wait_for_selector('#app'); ev(old, 'localStorage.clear()'); old.goto(OLD_URL); old.wait_for_selector('#app')
     ev(old, "G.Season.newGame({name:'حسام',nat:'IQ',age:19,pos:'CM',h:178,w:72,foot:'R',look:{skin:2,hair:0,style:0,beard:0,band:0},num:8,clubId:'ath',seed:12,diff:'normal'}); G.S.tour=9; G.S.preLeft=0; G.Season.startSeason(); G.UI.cur='home'; G.UI.render()")
     play_weeks(old, 24)
@@ -21,6 +22,7 @@ with sync_playwright() as p:
     check(ev(old, "!!localStorage.getItem('fcc_save_v1') || Object.keys(localStorage).some(k=>/^fcc/.test(k))"), 'الحفظ القديم موجود في التخزين: %s' % [k for k in snap.keys() if k.startswith('fcc')][:6])
     c1.close()
     c2 = b.new_context(viewport={'width': 390, 'height': 844}, locale='ar'); page = c2.new_page(); page.set_default_timeout(30000); attach_errors(page)
+    c2.add_init_script("window.FCC_STAGE_DEV=true")  # الملعب المرئي معلَّق افتراضيًا (Build 37): نفعّل مفتاح المطوّر كي يبقى هذا الاختبار يفحص الشيفرة المحفوظة
     page.goto(URL); page.wait_for_selector('#app')
     page.evaluate("d => { localStorage.clear(); for (const k in d) localStorage.setItem(k, d[k]); }", snap)
     page.goto(URL); page.wait_for_selector('.cine, #app'); page.wait_for_timeout(600)
