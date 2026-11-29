@@ -35,9 +35,17 @@
   // ---------- اتجاه الانتقال بين مجموعات التنقل السفلي ----------
   const gIndex = (r) => { try { const g = UI.groupOf ? UI.groupOf(r) : null; const keys = Object.keys(UI.GROUPS || {}); return g ? keys.indexOf(g) : -1; } catch (e) { return -1; } };
 
+  // شاشات الجداول الطويلة: عمود واحد حتى بالأفقي (لا نمزّق جدولًا بين عمودين)
+  const SINGLE = ['league', 'ucl', 'worldrank', 'inbox', 'bd', 'cup', 'press', 'intl'];
   UI.feelAfter = (entering) => {
     UI.applyQuality();
     const app = document.getElementById('app');
+    if (app) { // أصناف التخطيط الأفقي (Build 37): الشريط الجانبي ظاهر؟ وأي شاشة؟ (CSS فقط يقرّر الأعمدة)
+      const nav = document.getElementById('bottomnav');
+      root.classList.toggle('has-rail', !!nav && !nav.classList.contains('hidden'));
+      app.setAttribute('data-scr', UI.cur || '');
+      if (SINGLE.indexOf(UI.cur) >= 0) app.setAttribute('data-cols', '1'); else app.removeAttribute('data-cols');
+    }
     if (entering && app && UI.cur !== 'match') {
       const gi = gIndex(UI.cur), pv = UI._gi;
       UI._gi = gi;
@@ -76,5 +84,11 @@
   if (sw && window.MutationObserver) {
     new MutationObserver(() => { if (!sw.classList.contains('hidden') && uiSnd() && G.Audio) G.safe(() => { G.Audio.play('sheet'); G.Audio.vibe('sheet'); }, 'sheetSnd'); }).observe(sw, { attributes: true, attributeFilter: ['class'] });
   }
+  // تدوير الجهاز: CSS يغيّر التخطيط وحده؛ نعيد الرسم مرة واحدة ليُعاد حساب تلميحات التبويبات (إلا أثناء المباراة كي لا نمسّ المؤقّت)
+  try {
+    const mq = window.matchMedia('(orientation: landscape) and (min-width: 640px)');
+    const onMq = () => { if (UI.cur !== 'match' && !document.body.classList.contains('scn-open')) G.safe(() => UI.render(), 'orientRender'); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  } catch (e) { /* لا شيء */ }
   UI.applyQuality();
 })(window.G = window.G || {});

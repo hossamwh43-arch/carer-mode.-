@@ -5,7 +5,10 @@
   const SPEED = { 1: 260, 2: 110, 3: 35 };
   const P = (id) => G.S.players[id];
   const activeM = () => (G.S && G.S.active ? G.S.active.m : null);
-  const SS = () => (UI.stadium && UI.stadium.update && UI.prefs.stage !== false ? UI.stadium : null); // الملعب المرئي (زينة): قد يغيب أو يوقفه اللاعب (UI.prefs.stage=false) فتعمل الشاشة بدونه
+  // الملعب المرئي «معلَّق» مؤقتًا بطلب المستخدم (Build 37): شيفرته كاملة محفوظة (ui_stadium.js) ولا شيء محذوف.
+  // لإعادته: اجعل الدالة ترجع false، أو فعّل مفتاح المطوّر window.FCC_STAGE_DEV=true / UI.prefs.stageDev=true (تستعمله اختبارات الملعب).
+  UI.stageSuspended = () => !(window.FCC_STAGE_DEV === true || (UI.prefs && UI.prefs.stageDev === true));
+  const SS = () => (UI.stadium && UI.stadium.update && !UI.stageSuspended() && UI.prefs.stage !== false ? UI.stadium : null); // الملعب المرئي (زينة): قد يغيب أو يوقفه اللاعب (UI.prefs.stage=false) فتعمل الشاشة بدونه
 
   // ---------- المؤثرات: صوت + اهتزاز + لافتة الأهداف (كلها زينة: لا تلمس العشوائية ولا حالة اللعبة) ----------
   const FX_WHISTLE = { kick: 'whistle', ht: 'whistle2', et: 'whistle2', pens: 'whistle2', ft: 'whistle3' };
@@ -199,7 +202,7 @@
       '<button class="mvb ' + (canSub ? '' : 'dis') + '" data-a="reqSub">' + UI.ico('swap') + '<span>استبدال</span></button>' +
       '<button class="mvb" data-a="mvLineup">' + UI.ico('users') + '<span>التشكيلة</span></button></div>' +
       '<div class="mvc2"><button class="mvb2 red" data-a="mvFinish">' + UI.ico('skip') + ' إنهاء المباراة فورًا</button><button class="mvb2" data-a="mvLeave">' + UI.ico('door') + ' خروج وحفظ</button></div>' +
-      '<div class="mvc3"><button class="mvb2" data-a="mvStage" aria-pressed="' + (UI.prefs.stage === false ? 'false' : 'true') + '">' + UI.ico(UI.prefs.stage === false ? 'eye' : 'ban') + (UI.prefs.stage === false ? ' تشغيل الملعب المرئي' : ' إيقاف الملعب المرئي (وضع خفيف)') + '</button></div>' +
+      (UI.stageSuspended() ? '' : '<div class="mvc3"><button class="mvb2" data-a="mvStage" aria-pressed="' + (UI.prefs.stage === false ? 'false' : 'true') + '">' + UI.ico(UI.prefs.stage === false ? 'eye' : 'ban') + (UI.prefs.stage === false ? ' تشغيل الملعب المرئي' : ' إيقاف الملعب المرئي (وضع خفيف)') + '</button></div>') +
       (pf ? '<div class="mvcoach sm mut">' + UI.ico('whistle') + ' مدربك: <b>' + esc(pf.ar) + '</b> — ' + esc(pf.desc) + '. يراقب طاقتك ويبدّلك عند الإرهاق.</div>' : '');
   }
 
@@ -232,10 +235,10 @@
       lastRev = SS() ? SS().revNo() : 0;
       crowdOn(); paint(m); start();
     };
-    const stageHtml = UI.prefs.stage === false
+    const stageHtml = UI.stageSuspended() ? '' : UI.prefs.stage === false
       ? '<div id="mvStage" class="stg-off sm mut">' + UI.ico('eye') + '<span>الملعب المرئي متوقف — وضع خفيف (أحداث نصية فقط).</span><button class="mvb2" data-a="mvStage">تشغيل</button></div>'
       : '<div id="mvStage" class="stg" role="group" aria-label="بث المباراة"></div>';
-    return stageHtml + '<div id="mvMoment"></div><div id="mvHead"></div><div id="mvCtl"></div><div class="card"><h4>مجريات المباراة</h4><div class="feed" id="mvFeed"></div></div>';
+    return stageHtml + '<div id="mvMoment"></div><div id="mvHead"></div><div id="mvCtl"></div><div class="card" id="mvFeedCard"><h4>مجريات المباراة</h4><div class="feed" id="mvFeed"></div></div>';
   }
 
   function postScreen() {
