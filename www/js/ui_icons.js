@@ -63,7 +63,7 @@
     sprout: '<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 2.5 6 7 6zM12 14.4c0-3 2.2-5 6-5 0 3.5-2.2 5-6 5z"/>',
     news: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.6 7.2 8.4 6.3 8.4-6.3"/>',
-    handshake: '<path d="m3 11.4 3.6-3.1 4.4 1.3 2.4-1.5 4.2 2.4L21 9.2v5.6l-3.4 1.2-3.8 3-3-1.9-3.1 1.1L3.6 15z"/>',
+    handshake: '<path d="M2.5 8.2v8.6"/><path d="M21.5 8.2v8.6"/><path d="M2.5 9.2 7 7.9l3.4-1.4c.9-.3 1.8-.2 2.6.3l.9.6"/><path d="M21.5 9.2 17 7.9l-3-1.1"/><path d="M13.9 8.2 10 11.1a1.4 1.4 0 0 0 1.7 2.2l2.4-1.6"/><path d="m14 11.7 2.6 2.4a1.4 1.4 0 0 1-1.9 2l-.8-.7"/><path d="m12.7 15.2 1.6 1.4a1.4 1.4 0 0 1-1.9 2L10 16.5"/><path d="m9.4 16.8 1.3 1.2a1.4 1.4 0 0 1-1.9 2L2.5 16"/>',
     crown: '<path d="m3.6 18.4-1.2-10.6 5 3.9L12 4l4.6 7.7 5-3.9-1.2 10.6z"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>',
     rocket: '<path d="M12 2.8c4.1 2 6.1 6 5.1 11l-2.9 2.9H9.8L6.9 13.8c-1-5 1-9 5.1-11z"/><circle cx="12" cy="9.8" r="1.8"/><path d="M8.4 17.2 5 20.6M15.6 17.2l3.4 3.4"/>',
@@ -135,7 +135,7 @@
     svg.setAttribute('id', 'icoSprite'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
     svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     let inner = '';
-    Object.keys(D).forEach((k) => { inner += '<symbol id="i-' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + D[k] + '</symbol>'; });
+    Object.keys(D).forEach((k) => { inner += '<symbol id="i-' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width:var(--ic-sw,1.9)" stroke-linecap="round" stroke-linejoin="round">' + D[k] + '</symbol>'; });
     inner += '<clipPath id="crestClip"><path d="M20 2 L36 8 V20 C36 30 28 36 20 39 C12 36 4 30 4 20 V8 Z"/></clipPath>'; // قصّ الدرع لأنماط شعارات الأندية
     svg.innerHTML = inner;
     document.body.insertBefore(svg, document.body.firstChild);

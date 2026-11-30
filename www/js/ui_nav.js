@@ -199,8 +199,10 @@
   };
 
   // ---------- المزيد ----------
+  // Build 38: لون فئة لكل بلاطة (تمييز بصري بدل لون واحد للجميع): أزرق=مسابقات، ذهبي=إنجازات ومال، أخضر=نادٍ وتدريب، بنفسجي=سجلات وإعدادات؛ والباقي بلون النادي
+  const TONE = { league: 'blue', intl: 'blue', cup: 'blue', stats: 'blue', ucl: 'blue', bd: 'gold', trophies: 'gold', worldrank: 'gold', stars: 'gold', money: 'gold', facilities: 'green', mgrs: 'green', train: 'green', career: 'violet', simreport: 'violet', settings: 'violet', '': 'violet' };
   function tile(route, ico, title, sub, badge, act) {
-    return '<button class="tile" data-a="' + (act || 'go') + '"' + (route ? ' data-v="' + route + '"' : '') + '><span class="tl-ic">' + UI.ico(ico) + '</span><span class="tl-t"><b>' + title + '</b><small>' + sub + '</small></span>' + (badge ? '<i class="tl-n">' + badge + '</i>' : '') + '</button>';
+    return '<button class="tile"' + (TONE[route || ''] ? ' data-tone="' + TONE[route || ''] + '"' : '') + ' data-a="' + (act || 'go') + '"' + (route ? ' data-v="' + route + '"' : '') + '><span class="tl-ic">' + UI.ico(ico) + '</span><span class="tl-t"><b>' + title + '</b><small>' + sub + '</small></span>' + (badge ? '<i class="tl-n">' + badge + '</i>' : '') + '</button>';
   }
   UI.tile = tile;
   UI.screens.more = () => {
@@ -228,6 +230,6 @@
     tiles.push(tile('settings', 'gear', 'الإعدادات والحفظ', 'الصوت · التصدير · الصعوبة'));
     return '<div class="tiles">' + tiles.join('') + '</div>' +
       '<div class="card more-foot"><div class="row sb"><span class="sm mut">آخر حفظ</span><span class="sm">' + (S.savedAt ? new Date(S.savedAt).toLocaleString('ar') : '—') + '</span></div>' +
-      '<div class="row sb" style="margin-top:6px"><span class="sm mut">اللعبة</span><span class="sm">مسيرة لاعب · الإصدار 3.4</span></div></div>';
+      '<div class="row sb" style="margin-top:6px"><span class="sm mut">اللعبة</span><span class="sm">مسيرة لاعب · الإصدار ' + (G.VERSION || '') + ' (' + (G.BUILD || '') + ')</span></div></div>';
   };
 })(window.G = window.G || {});
