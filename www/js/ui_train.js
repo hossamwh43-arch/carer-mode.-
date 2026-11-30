@@ -41,12 +41,15 @@
       '<div class="sm" style="margin-top:8px">' + UI.more('', 'الأساس يتغيّر ببطء بحسب سمتك البدنية وعمرك وتدريبك ودقائقك، والجاهزية تهبط بعد المباراة وتتعافى بالراحة حتى سقف ≈' + ceil + '% بشدتك الحالية. الإرهاق داخل المباراة مؤقت ويبدأ من جاهزيتك ولا يتراكم.', 'كيف تُحسب؟') + '</div></div>';
   }
 
+  // Build 38: أيقونة لكل تركيز تدريبي (كانت أزرارًا نصية متطابقة)
+  const FOCUS_IC = { balanced: 'sliders', pac: 'bolt', sho: 'target', pas: 'pass', dri: 'zig', phy: 'dumbbell', def: 'shield', iq: 'brain', gk: 'glove' };
+
   function trainTab(p) {
     const S = G.S, t = S.training, I = T().INTENSITY;
     const keys = T().relevant(p);
     const focusList = T().FOCUS.filter((f) => f.id === 'balanced' || keys.indexOf(f.id) >= 0 || (p.pos !== 'GK' && f.id !== 'gk'));
     let h = levelCard(p) + growthCard(p) + '<div class="card"><h3>🎯 تركيز التدريب</h3><div class="chips foc">' +
-      focusList.map((f) => '<button class="chip ' + (t.focus === f.id ? 'on' : '') + '" data-a="setFocus" data-v="' + f.id + '">' + f.ar + '</button>').join('') + '</div>';
+      focusList.map((f) => '<button class="chip ' + (t.focus === f.id ? 'on' : '') + '" data-a="setFocus" data-v="' + f.id + '">' + (FOCUS_IC[f.id] ? UI.ico(FOCUS_IC[f.id]) : '') + f.ar + '</button>').join('') + '</div>';
     if (t.focus !== 'balanced') {
       const pr = p.prog && p.prog[t.focus] ? p.prog[t.focus] : 0;
       h += '<div class="row sb sm" style="margin-top:10px"><span>تقدّم ' + G.Players.ATTR_AR[t.focus] + '</span><span>' + Math.round(pr) + '%</span></div>' + UI.bar(pr, 'gold') + '<div class="sm" style="margin-top:6px">' + UI.more('', 'عند 100% ترتفع السمة تلقائيًا نقطة واحدة (ضمن سقف الموسم وإمكاناتك).', 'كيف يعمل؟') + '</div>';

@@ -1,7 +1,7 @@
 /* sw.js — Service Worker بسيط: يخزّن ملفات اللعبة للعمل بدون إنترنت (PWA) */
-const VER = 'fcc-v37'; // ارفع الرقم عند إضافة/تغيير ملفات ليُحدَّث المخزَّن لدى المستخدمين
+const VER = 'fcc-v38'; // ارفع الرقم عند إضافة/تغيير ملفات ليُحدَّث المخزَّن لدى المستخدمين
 const FILES = [
-  './', 'index.html', 'manifest.json', 'css/style.css', 'css/premium.css', 'css/landscape.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/fonts/barlow-700.woff',
+  './', 'index.html', 'manifest.json', 'css/style.css', 'css/premium.css', 'css/landscape.css', 'css/polish.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'css/fonts/barlow-700.woff',
   'css/fonts/barlow-800.woff', 'css/fonts/barlow-800i.woff', 'css/fonts/kufi.woff', 'css/fonts/plex-400.woff', 'css/fonts/plex-500.woff',
   'css/fonts/plex-700.woff', 'js/util.js', 'js/data.js', 'js/data_world.js', 'js/data_nations.js', 'js/data_players.js', 'js/save.js', 'js/players.js', 'js/league.js', 'js/world.js', 'js/cups.js', 'js/trophies.js', 'js/lineup.js', 'js/coach.js', 'js/match.js',
   'js/live.js', 'js/stadium_core.js', 'js/moments.js', 'js/ucl.js', 'js/intl.js', 'js/bd.js', 'js/world_rank.js', 'js/traits.js', 'js/director.js', 'js/injury.js', 'js/money.js', 'js/press.js', 'js/stamina.js', 'js/diag.js', 'js/training.js', 'js/growth.js', 'js/locker.js', 'icons/logo.webp', 'icons/bg-stadium.svg', 'js/transfers.js', 'js/agent.js', 'js/media.js', 'js/season.js', 'js/sim.js', 'js/ui_core.js',
