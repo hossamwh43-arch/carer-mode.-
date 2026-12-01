@@ -2,7 +2,10 @@
  * مصدر الأخبار: أداء لاعبي النخبة أسبوعيًا (هاتريك، ثنائية، صناعة، نجم الجولة، كارثة، جفاف تهديفي، سلسلة، إصابة)،
  * قصص الدوريات (مفاجآت، صدارة، أزمات الكبار)، دوري الأبطال، الشائعات، المواهب والمخضرمون، الكرة الذهبية، كأس العالم/آسيا، ومباريات المستخدم وموسمه.
  * قاعدة ذهبية: لا U.rnd هنا أبدًا — كل «صدفة» تجزئة ثابتة من (البذرة|الموسم|المفتاح) فلا يتأثر مسار المحاكاة ولا الاختبارات.
- * الأخبار للقراءة فقط (لا تغيّر الشعبية أو الثقة)، ما عدا ملء صندوق الرسائل للأحداث الكبرى عن المستخدم. */
+ * الأخبار للقراءة فقط (لا تغيّر الشعبية أو الثقة)، ما عدا ملء صندوق الرسائل للأحداث الكبرى عن المستخدم.
+ * Build 39 «الصحافة الذكية»: الصياغة صارت من محرك تركيبي (press_gen/press_bank*) مع ذاكرة تنويع، وللصحافة ذاكرة قصص
+ * (خيوط متتابعة: جفاف→كسره، إصابة→عودة، شائعة→تطوّر→انتقال فعلي من سجلّ الانتقالات، سباق لقب/هدّافين/بقاء)،
+ * وتغطية أوسع للاعب المستخدم (ظهور أول، محطات، سلاسل، دكة، منافسو الجيل، معاينة المباراة)، وكتّاب بأسمائهم. */
 (function (G) {
   'use strict';
   const U = G.U, P = (id) => G.S.players[id], C = (id) => G.S.clubs[id];
@@ -20,33 +23,33 @@
   const H = (key) => h01(seedOf() + '|' + key);
   const pickH = (arr, key) => arr[Math.floor(H(key) * arr.length) % arr.length];
   const sur = (p) => String(p.n).split(/\s+/).slice(-1)[0];
-  const fill = (s, ctx) => String(s).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] != null ? ctx[k] : '')).replace(/([لبوف])ـال/g, '$1ال').replace(/لال/g, 'لال').replace(/ـ(ال)/g, '$1');
+  const fill = (s, ctx) => String(s).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] != null ? ctx[k] : '')).replace(/([لبوف])ـال/g, '$1ال').replace(/لال/g, 'لال').replace(/ـ(ال)/g, '$1').replace(/ـ(?=[\u0621-\u064A])/g, '');
 
   // ---------- الصحف: النبرة [مديح، نقد، خبر] وميل كل صحيفة إلى أنواع الأخبار ----------
   // ملاحظة: الصحف خيالية، وأسماء اللاعبين حقيقية (data_players.js) لكن النصوص كلها مُحاكاة وتُعرَض بتنبيه في الواجهة.
   Press.OUTLETS = [
-    { id: 'mal', n: 'الملعب اليوم', ic: '📰', tone: [0.22, 0.22, 0.56], aff: { lg: 3, ucl: 1.5 } },
-    { id: 'sada', n: 'صدى الكرة', ic: '🔥', tone: [0.25, 0.50, 0.25], aff: { user: 2.5, hat: 1.5, stinker: 3, drought: 3, crisis: 3, injury: 1.5 } },
-    { id: 'tahlil', n: 'المحلّل الرياضي', ic: '📊', tone: [0.26, 0.28, 0.46], aff: { star: 2.5, assist: 2.5, lg: 3, ucl: 2, stinker: 1.5 } },
-    { id: 'jam', n: 'صوت الجماهير', ic: '📣', tone: [0.48, 0.34, 0.18], aff: { user: 3, hat: 2, brace: 2, streak: 2.5, stinker: 2, crisis: 2 } },
-    { id: 'njum', n: 'نجوم الكرة', ic: '🌟', tone: [0.52, 0.16, 0.32], aff: { rumor: 2.5, user: 2, bdm: 2, bdc: 2, hat: 1.5 } },
-    { id: 'euro', n: 'البوابة الأوروبية', ic: '🏟', tone: [0.28, 0.26, 0.46], aff: { ucl: 5, lg: 1.5, bdm: 1.5 } },
-    { id: 'alam', n: 'الكرة العالمية', ic: '🌍', tone: [0.30, 0.26, 0.44], aff: { tour: 6, bdc: 2, veteran: 1.5 } },
-    { id: 'mer', n: 'ميركاتو', ic: '🔁', tone: [0.20, 0.25, 0.55], aff: { rumor: 6, injury: 1.5, uMove: 7, uReq: 5, uDeal: 6 } },
-    { id: 'mizan', n: 'الميزان', ic: '🧠', tone: [0.14, 0.58, 0.28], aff: { stinker: 3, drought: 3, crisis: 3, bdm: 3, bdc: 3, veteran: 3, user: 2 } },
-    { id: 'jil', n: 'جيل الغد', ic: '🌱', tone: [0.62, 0.12, 0.26], aff: { young: 8, user: 1.5 } }
+    { id: 'mal', n: 'الملعب اليوم', ic: '📰', tone: [0.22, 0.22, 0.56], by: ['سامر الحيالي', 'هديل الراشد', 'نبيل العبيدي'], aff: { lg: 3, ucl: 1.5 } },
+    { id: 'sada', n: 'صدى الكرة', ic: '🔥', tone: [0.25, 0.50, 0.25], by: ['ريان المشهداني', 'لجين الطائي', 'وسام الدليمي'], aff: { user: 2.5, hat: 1.5, stinker: 3, drought: 3, crisis: 3, injury: 1.5 } },
+    { id: 'tahlil', n: 'المحلّل الرياضي', ic: '📊', tone: [0.26, 0.28, 0.46], by: ['فادي الجنابي', 'رغد الهاشمي', 'أسيل القيسي'], aff: { star: 2.5, assist: 2.5, lg: 3, ucl: 2, stinker: 1.5 } },
+    { id: 'jam', n: 'صوت الجماهير', ic: '📣', tone: [0.48, 0.34, 0.18], by: ['مازن الكبيسي', 'سلمى الجبوري', 'عمر النعيمي'], aff: { user: 3, hat: 2, brace: 2, streak: 2.5, stinker: 2, crisis: 2 } },
+    { id: 'njum', n: 'نجوم الكرة', ic: '🌟', tone: [0.52, 0.16, 0.32], by: ['دانة الخفاجي', 'يوسف العاني', 'ميار السامرائي'], aff: { rumor: 2.5, user: 2, bdm: 2, bdc: 2, hat: 1.5 } },
+    { id: 'euro', n: 'البوابة الأوروبية', ic: '🏟', tone: [0.28, 0.26, 0.46], by: ['كريم الصيرفي', 'ندى الزبيدي', 'طارق الأعظمي'], aff: { ucl: 5, lg: 1.5, bdm: 1.5 } },
+    { id: 'alam', n: 'الكرة العالمية', ic: '🌍', tone: [0.30, 0.26, 0.44], by: ['هالة الربيعي', 'باسل الموصلي', 'رنا الشمري'], aff: { tour: 6, bdc: 2, veteran: 1.5 } },
+    { id: 'mer', n: 'ميركاتو', ic: '🔁', tone: [0.20, 0.25, 0.55], by: ['زياد البياتي', 'شهد التميمي', 'علي الخالدي'], aff: { rumor: 6, injury: 1.5, uMove: 7, uReq: 5, uDeal: 6 } },
+    { id: 'mizan', n: 'الميزان', ic: '🧠', tone: [0.14, 0.58, 0.28], by: ['ليث القرغولي', 'إيمان الحمداني', 'قصي الساعدي'], aff: { stinker: 3, drought: 3, crisis: 3, bdm: 3, bdc: 3, veteran: 3, user: 2 } },
+    { id: 'jil', n: 'جيل الغد', ic: '🌱', tone: [0.62, 0.12, 0.26], by: ['تالا الفهداوي', 'أنس الدوري', 'جنى الحديثي'], aff: { young: 8, user: 1.5 } }
   ];
   const LEADS = {
-    mal: { p: ['', 'تقرير:'], c: ['', 'تقرير:'], n: ['', 'من الملاعب:'] },
-    sada: { p: ['يا له من أداء!', 'الشارع الرياضي يتحدث:'], c: ['صدمة في الأوساط الرياضية!', 'الغضب يجتاح المدرجات:', 'عاجل ومزعج:'], n: ['عاجل من الملاعب:', 'حديث الساعة:'] },
-    tahlil: { p: ['قراءة تكتيكية:', 'بالأرقام:'], c: ['ملاحظات نقدية:', 'تحليل سلبي:'], n: ['قراءة في المشهد:', 'بالأرقام:'] },
-    jam: { p: ['الجماهير تهتف:', 'المدرجات تحتفل:'], c: ['غضب الجماهير:', 'المدرجات غاضبة:'], n: ['صوت الشارع الكروي:'] },
-    njum: { p: ['حصري:', 'خلف الكواليس:'], c: ['تسريبات:', 'مصادر خاصة:'], n: ['من الكواليس:', 'حصري:'] },
-    euro: { p: ['من القارة العجوز:'], c: ['من القارة العجوز:'], n: ['أوروبيًا:'] },
+    mal: { p: ['', 'تقرير:', 'أبرز ما جرى:'], c: ['', 'تقرير:', 'وجهة نظر:'], n: ['', 'من الملاعب:', 'الخلاصة:'] },
+    sada: { p: ['يا له من أداء!', 'الشارع الرياضي يتحدث:', 'لا حديث إلا عنه:'], c: ['صدمة في الأوساط الرياضية!', 'الغضب يجتاح المدرجات:', 'عاجل ومزعج:'], n: ['عاجل من الملاعب:', 'حديث الساعة:', 'الخبر الأبرز:'] },
+    tahlil: { p: ['قراءة تكتيكية:', 'بالأرقام:', 'تحليل:'], c: ['ملاحظات نقدية:', 'تحليل سلبي:'], n: ['قراءة في المشهد:', 'بالأرقام:', 'ماذا تقول الأرقام؟'] },
+    jam: { p: ['الجماهير تهتف:', 'المدرجات تحتفل:', 'الأنصار يتغنّون:'], c: ['غضب الجماهير:', 'المدرجات غاضبة:'], n: ['صوت الشارع الكروي:', 'نبض المدرجات:'] },
+    njum: { p: ['حصري:', 'خلف الكواليس:'], c: ['تسريبات:', 'مصادر خاصة:'], n: ['من الكواليس:', 'حصري:', 'بحسب مصادرنا:'] },
+    euro: { p: ['من القارة العجوز:', 'أوروبيًا:'], c: ['من القارة العجوز:', 'أوروبيًا:'], n: ['أوروبيًا:', 'من قلب القارة:'] },
     alam: { p: ['عالميًا:'], c: ['عالميًا:'], n: ['عالميًا:', 'من العالم:'] },
-    mer: { p: ['ميركاتو:'], c: ['ميركاتو:'], n: ['ميركاتو:', 'سوق الانتقالات:'] },
-    mizan: { p: ['إنصاف:', 'رأي:'], c: ['رأي حاد:', 'نقد لاذع:', 'الميزان:'], n: ['ميزان الأسبوع:'] },
-    jil: { p: ['نجوم الغد:'], c: ['تحذير:'], n: ['جيل الغد:'] }
+    mer: { p: ['ميركاتو:'], c: ['ميركاتو:'], n: ['ميركاتو:', 'سوق الانتقالات:', 'حراك السوق:'] },
+    mizan: { p: ['إنصاف:', 'رأي:'], c: ['رأي حاد:', 'نقد لاذع:', 'الميزان:'], n: ['ميزان الأسبوع:', 'الميزان:'] },
+    jil: { p: ['نجوم الغد:', 'موهبة:'], c: ['تحذير:', 'انتبهوا:'], n: ['جيل الغد:', 'من الأكاديميات:'] }
   };
   const TONE_AR = { p: 'مديح', c: 'نقد', n: 'خبر' };
   Press.TONE_AR = TONE_AR;
@@ -257,32 +260,61 @@
   Press.get = () => {
     const S = G.S;
     if (!S.press) S.press = { feed: [], id: 0, seen: 0, snap: {}, cnt: {}, lr: {}, lead: {}, crisis: {}, lastW: -1, cov: {} };
-    return S.press;
+    const pr = S.press;
+    // حقول Build 39 تُنشأ كسولًا: الحفظ القديم يعمل كما هو ثم تتكوّن الذاكرة تدريجيًا
+    if (!pr.rc) { pr.rc = []; pr.thr = {}; pr.thn = 0; pr.dr = {}; pr.inj = {}; pr.saga = {}; pr.cf = {}; pr.cfr = {}; pr.rc2 = {}; pr.me = {}; }
+    return pr;
   };
+  const wi = () => G.S.season * 39 + G.S.week; // عدّاد أسابيع متصل عبر المواسم
+  // خيط قصة: مفتاح ⇒ رقم؛ المقالات المرتبطة تحمل الرقم نفسه فيعرضها القارئ كتطوّر للقصة
+  function thread(key, close) {
+    const pr = Press.get(), m = pr.thr;
+    if (close) { const t = m[key] ? m[key].t : 0; delete m[key]; return t; }
+    if (!m[key]) {
+      m[key] = { t: ++pr.thn, w: wi() };
+      const ks = Object.keys(m);
+      if (ks.length > 70) { ks.sort((a, b) => m[a].w - m[b].w); for (let i = 0; i < ks.length - 60; i++) delete m[ks[i]]; }
+    }
+    return m[key].t;
+  }
   const natName = (c) => (G.Intl ? G.Intl.name(c) : c);
   const clubName = (id) => (C(id) ? C(id).name : '—');
   const stSum = (p) => {
     const lg = p.st.lg || [0, 0, 0, 0, 0], uc = p.st.uc || [0, 0, 0, 0, 0], ap = lg[0] + uc[0];
     return { g: lg[1] + uc[1], a: lg[2] + uc[2], ap, ar: ap ? (lg[3] + uc[3]) / ap : 0 };
   };
+  // ترتيب نادٍ في دوريه (0 إن لم تتوفّر بيانات كافية: أقل من 6 مباريات لعبها)
+  function rankOf(clubId) {
+    try {
+      const cl = C(clubId), lg = cl && cl.lg;
+      if (!lg) return { rank: 0, nclubs: 0 };
+      const L = G.World.leagueOf(lg), ord = G.World.sortedOf(lg);
+      if (!L || !L.table || !L.table[clubId] || L.table[clubId].p < 6 || !ord.length) return { rank: 0, nclubs: ord.length };
+      return { rank: ord.indexOf(clubId) + 1, nclubs: ord.length };
+    } catch (e) { return { rank: 0, nclubs: 0 }; }
+  }
   function ctxFor(p, extra) {
-    const s = stSum(p), cl = C(p.club), lgId = cl && cl.lg;
-    return Object.assign({ p: sur(p), P: p.n, c: clubName(p.club), pos: G.POS_AR[p.pos], nat: natName(p.nat), lg: lgId ? G.leagueName(lgId) : 'الدوري', gt: s.g, at: s.a, ar: s.ar.toFixed(1), age: p.age, ovr: p.ovr }, extra || {});
+    const s = stSum(p), cl = C(p.club), lgId = cl && cl.lg, rk = rankOf(p.club);
+    return Object.assign({ p: sur(p), P: p.n, c: clubName(p.club), pos: G.POS_AR[p.pos], nat: natName(p.nat), lg: lgId ? G.leagueName(lgId) : 'الدوري', gt: s.g, at: s.a, ar: s.ar.toFixed(1), age: p.age, ovr: p.ovr, ap: s.ap, rank: rk.rank, nclubs: rk.nclubs }, extra || {});
   }
 
   // يختار نبرة المقال لصحيفة معيّنة: الأقرب لقيمة الحدث، مع قدر من التعليق المعاكس (نقد بعد مديح والعكس)
   function toneFor(ev, o, key) {
-    const kind = T[ev.kind], al = ev.val > 0.2 ? 'p' : ev.val < -0.2 ? 'c' : 'n';
+    const kind = T[ev.kind] || {}, al = ev.val > 0.2 ? 'p' : ev.val < -0.2 ? 'c' : 'n';
+    // نبرة صارمة: أنواع اتجاهها جزء من المعنى (مقارنة، معاينة، نتيجة) فلا تُعاكَس بتعليق مضادّ
+    if (ev.strict) { const G2 = G.PressGen; return (kind[al] && kind[al].length) || (G2 && G2.has(ev.kind, al)) ? al : 'n'; }
     const base = al === 'n' ? { p: 0.25, c: 0.25, n: 0.5 } : al === 'p' ? { p: 0.55, c: 0.2, n: 0.25 } : { p: 0.2, c: 0.55, n: 0.25 };
     const w = { p: 0, c: 0, n: 0 };
-    ['p', 'c', 'n'].forEach((t) => { w[t] = kind[t] && kind[t].length ? base[t] * o.tone[t === 'p' ? 0 : t === 'c' ? 1 : 2] : 0; });
+    ['p', 'c', 'n'].forEach((t) => { w[t] = (kind[t] && kind[t].length) || (G.PressGen && G.PressGen.has(ev.kind, t)) ? base[t] * o.tone[t === 'p' ? 0 : t === 'c' ? 1 : 2] : 0; });
     const sum = w.p + w.c + w.n;
     if (!sum) return al;
     let r = H(key + '|tone') * sum;
     for (const t of ['p', 'c', 'n']) { r -= w[t]; if (r <= 0 && w[t] > 0) return t; }
     return al;
   }
-  const GRP = { upset: 'lg', fest: 'lg', leader: 'lg', uPraise: 'user', uCrit: 'user', uRed: 'user', uHat: 'user', uTitle: 'user', uRel: 'user', uSeason: 'user', uMove: 'user', uReq: 'user', uDeal: 'user', uclwin: 'ucl', tourwin: 'tour', tourup: 'tour' };
+  const GRP = { upset: 'lg', fest: 'lg', leader: 'lg', uPraise: 'user', uCrit: 'user', uRed: 'user', uHat: 'user', uTitle: 'user', uRel: 'user', uSeason: 'user', uMove: 'user', uReq: 'user', uDeal: 'user', uclwin: 'ucl', tourwin: 'tour', tourup: 'tour',
+    uPre: 'user', uDebut: 'user', uFirst: 'user', uMile: 'user', uRun: 'user', uDry: 'user', uBench: 'user', uBack: 'user', uInj: 'user', uMotm: 'user', uBig: 'user', uRival: 'user',
+    brk: 'drought', back: 'injury', trf: 'rumor', trfR: 'rumor', rumor2: 'rumor', rumorX: 'rumor', race: 'lg', rel: 'lg', scorer: 'lg', cwin: 'lg', cslump: 'lg' };
   function outletsFor(ev, n, key) {
     const w = Press.OUTLETS.map((o, i) => ({ i, w: (o.aff[ev.kind] || o.aff[GRP[ev.kind]] || 1) * (0.4 + H(key + '|o' + i)) }));
     w.sort((a, b) => b.w - a.w);
@@ -299,22 +331,51 @@
     return a;
   }
 
-  // يكتب مقالات لحدث: n صحف، كل صحيفة بنبرتها وقالبها
+  // يكتب مقالات لحدث: n صحف، كل صحيفة بنبرتها. المحرك التركيبي أولًا (≈80%) ثم القوالب القديمة؛
+  // ذاكرة التنويع (pr.rc) تمنع تكرار النوى نفسها مؤخرًا، وخيط القصة (ev.thk) يربط المقالات المتتابعة.
+  const ZB = { rkm: 1, rko: 1, rank: 1 }; // أصفار غير صالحة للعرض (ترتيب غير متوفّر)
+  const hasEmpty = (txt, ctx) => { const re = /\{(\w+)\}/g; let m; while ((m = re.exec(txt))) { const v = ctx[m[1]]; if (v == null || v === '' || (v === 0 && ZB[m[1]])) return true; } return false; };
   function write(ev, n, tag) {
-    const key = tag + '|' + ev.kind + '|' + (ev.pid || ev.cid || '') + '|' + G.S.week, pr = Press.get();
+    const key = tag + '|' + ev.kind + '|' + (ev.pid || ev.cid || '') + '|' + G.S.week, pr = Press.get(), PG = G.PressGen;
     const recent = {}; pr.feed.slice(0, 90).forEach((a) => { recent[a.h] = true; });
-    const outs = outletsFor(ev, n, key), made = [];
+    const fresh = {}; pr.rc.forEach((id) => { fresh[id] = 1; });
+    const outs = outletsFor(ev, n, key), made = [], leg = T[ev.kind] || {};
+    const th = ev.thk ? thread(ev.thk) : 0;
     outs.forEach((oi, idx) => {
       const o = Press.OUTLETS[oi], k2 = key + '|' + idx;
-      const tone = toneFor(ev, o, k2), list = T[ev.kind][tone];
-      let tpl = list[Math.floor(H(k2 + '|t') * list.length) % list.length], hd = fill(tpl[0], ev.ctx);
-      for (let j = 1; recent[hd] && j < list.length; j++) { tpl = list[(list.indexOf(tpl) + 1) % list.length]; hd = fill(tpl[0], ev.ctx); }
-      if (recent[hd]) return; // نفس العنوان ظهر حديثًا: نتجاوزه بدل التكرار
+      const tone = toneFor(ev, o, k2);
+      let hd = null, body = null;
+      const legList = leg[tone] && leg[tone].length ? leg[tone] : null;
+      if (PG && PG.has(ev.kind, tone) && (!legList || H(k2 + '|gen') < 0.9)) {
+        for (let a = 0; a < 3 && !hd; a++) {
+          const r = PG.make(ev.kind, tone, ev.ctx, H, k2 + '|a' + a, fresh);
+          if (!r || hasEmpty(r.h + ' ' + r.b, r.ctx)) continue;
+          const h2 = fill(r.h, r.ctx);
+          if (recent[h2]) { r.ids.forEach((id) => { fresh[id] = 1; }); continue; }
+          hd = h2; body = fill(r.b, r.ctx);
+          r.ids.forEach((id) => { fresh[id] = 1; pr.rc.push(id); });
+        }
+      }
+      if (!hd && legList) {
+        // القوالب القديمة: نتخطّى ما ظهر عنوانه حديثًا وما يحتاج متغيّرًا غير متوفّر (مثل قائمة {x} الفارغة)
+        const s0 = Math.floor(H(k2 + '|t') * legList.length) % legList.length;
+        for (let j = 0; j < legList.length && !hd; j++) {
+          const tpl = legList[(s0 + j) % legList.length];
+          if (hasEmpty(tpl[0] + ' ' + tpl[1], ev.ctx)) continue;
+          const h2 = fill(tpl[0], ev.ctx);
+          if (recent[h2]) continue;
+          hd = h2; body = fill(tpl[1], ev.ctx);
+        }
+        if (!hd) return; // كلها مكرّرة أو ناقصة: نتجاوز بدل التكرار
+      }
+      if (!hd) return;
       recent[hd] = true;
-      const lead = pickH(LEADS[o.id][tone], k2 + '|lead');
-      const body = (lead ? lead + ' ' : '') + fill(tpl[1], ev.ctx);
-      made.push(push({ o: oi, k: ev.kind, t: tone, pid: ev.pid || null, u: ev.user ? 1 : 0, h: hd, b: body, big: ev.big ? 1 : 0 }));
+      const lead = pickH(LEADS[o.id][tone] || [''], k2 + '|lead');
+      body = (lead ? lead + ' ' : '') + body;
+      made.push(push({ o: oi, k: ev.kind, t: tone, pid: ev.pid || null, u: ev.user ? 1 : 0, h: hd, b: body, big: ev.big ? 1 : 0, by: Math.floor(H(k2 + '|by') * 3), th }));
     });
+    if (ev.close && ev.thk) thread(ev.thk, true); // القصة اكتملت: الخيط التالي يبدأ من جديد
+    if (pr.rc.length > 96) pr.rc.splice(0, pr.rc.length - 96);
     return made;
   }
 
@@ -337,18 +398,30 @@
       if (!pv) return;
       let dg = cur[0] - pv[0], da = cur[1] - pv[1], dap = cur[2] - pv[2], dr = cur[3] - pv[3];
       if (dap < 0) { dg = cur[0]; da = cur[1]; dap = cur[2]; dr = cur[3]; } // موسم جديد: الإحصاءات صُفّرت
-      const wr = dap > 0 ? dr / dap : 0, cn = pr.cnt[id] || [0, 0], att = !!ATT[p.pos];
+      const wr = dap > 0 ? dr / dap : 0, cn = pr.cnt[id] || [0, 0], att = !!ATT[p.pos], idx = wi();
       if (dap > 0) { if (dg > 0) { cn[1]++; cn[0] = 0; } else { cn[0]++; cn[1] = 0; } }
       if (cn[0] || cn[1]) pr.cnt[id] = cn; else delete pr.cnt[id];
-      const fame = (p.ovr - 70) / 25, mk = (kind, val, mag, extra, big) => evs.push({ kind, val, mag: mag * (0.6 + fame) + H(w + '|' + id + '|' + kind) * 0.25, pid: id, ctx: ctxFor(p, extra), big });
+      const fame = (p.ovr - 70) / 25, mk = (kind, val, mag, extra, big, thk) => evs.push({ kind, val, mag: mag * (0.6 + fame) + H(w + '|' + id + '|' + kind) * 0.25, pid: id, ctx: ctxFor(p, extra), big, thk, close: kind === 'brk' || kind === 'back' });
+      // ذاكرة القصص: الجفاف يُتابَع حتى ينتهي، والإصابة حتى العودة
+      const drs = pr.dr[id];
+      if (drs && idx - drs.w > 45) delete pr.dr[id];
+      else if (drs && dap > 0) {
+        if (dg > 0) { mk('brk', 0.8, 2.4 + Math.min(1, drs.k / 12), { k: drs.k }, false, 'd|' + id); delete pr.dr[id]; }
+        else drs.k++;
+      }
+      const ins = pr.inj[id];
+      if (ins && pv[4] && !(p.inj > 0)) {
+        const wk = clamp((S.season - ins.s) * 39 + (S.week - ins.w), 1, 40);
+        mk('back', 0.6, 2.0, { k: wk }, false, 'i|' + id); delete pr.inj[id];
+      } else if (ins && idx - ((ins.s * 39) + ins.w) > 60) delete pr.inj[id];
       if (dg >= 3) mk('hat', 1, 3 + dg, { g: dg }, true);
       else if (dg === 2 && p.ovr >= 80) mk('brace', 0.7, 2);
       if (da >= 3) mk('assist', 0.8, 2.4, { a: da });
       if (dap > 0 && wr >= 8.7 && dg < 2) mk('star', 0.8, 2.1);
       if (dap > 0 && wr <= 5.4 && p.ovr >= 80) mk('stinker', -0.9, 2.6, { x: wr.toFixed(1) });
-      if (att && cn[0] >= 6 && p.ovr >= 82) { mk('drought', -0.7, 2.2, { k: cn[0] }); cn[0] = 0; pr.cnt[id] = cn; }
-      if (cn[1] >= 5) { mk('streak', 0.9, 2.8); cn[1] = 0; pr.cnt[id] = cn; }
-      if (p.inj > 0 && (!pv[4]) && p.ovr >= 82) mk('injury', -0.4, 1.8);
+      if (att && cn[0] >= 6 && p.ovr >= 82) { const kk = pr.dr[id] ? pr.dr[id].k : cn[0]; mk('drought', -0.7, 2.2, { k: kk }, false, 'd|' + id); cn[0] = 0; pr.cnt[id] = cn; }
+      if (cn[1] >= 5) { mk('streak', 0.9, 2.8, { k: 5 }); cn[1] = 0; pr.cnt[id] = cn; }
+      if (p.inj > 0 && (!pv[4]) && p.ovr >= 82) mk('injury', -0.4, 1.8, null, false, 'i|' + id);
       cur[4] = p.inj > 0 ? 1 : 0;
     });
     pr.snap = next;
@@ -359,10 +432,17 @@
     let n = 0;
     const per = {}, pick = [];
     evs.forEach((ev) => { const c = per[ev.kind] || 0; if (pick.length < 5 && c < (ev.kind === 'hat' ? 1 : 2)) { per[ev.kind] = c + 1; pick.push(ev); } });
-    pick.forEach((ev, i) => { cov[ev.pid] = (cov[ev.pid] || 0) + 1; n += write(ev, i < 2 ? 3 : 2, 'wk').length; });
+    pick.forEach((ev, i) => {
+      cov[ev.pid] = (cov[ev.pid] || 0) + 1; n += write(ev, i < 2 ? 3 : 2, 'wk').length;
+      if (ev.kind === 'injury') pr.inj[ev.pid] = { s: S.season, w: S.week }; // نتابع عودته لاحقًا
+      if (ev.kind === 'drought' && !pr.dr[ev.pid]) pr.dr[ev.pid] = { k: ev.ctx.k, w: wi() }; // الجفاف يُتابَع بعد كتابته فعلًا
+    });
     n += leagueStories(w);
     n += uclStories(w);
     n += specials(w);
+    n += transfersNews(w);
+    n += sagas(w);
+    n += userWeekly(w);
     return n;
   };
 
@@ -398,6 +478,32 @@
         n += write({ kind: 'leader', val: 0.4, mag: 1, cid: top, ctx: { c: clubName(top), opp: clubName(pr.lead[lg]), lg: L, x: G.World.leagueOf(lg).table[top].pts } }, 2, 'ld' + lg).length;
       }
       if (top) pr.lead[lg] = top;
+      // سباقات ممتدة (Build 39): لقب، هدّافون، بقاء، وسلاسل الأندية (دوري المستخدم فقط لأن تتبّع الجولات كاملًا متاح له)
+      const tb = G.World.leagueOf(lg).table, cd = pr.rc2, tier1 = G.LEAGUES[lg].tier === 1;
+      const ready = (k, gap) => { const v = cd[k + '|' + lg]; return v == null || lr.r - v >= gap || lr.r < v; };
+      if (lr.r >= 14 && ord.length > 3 && ready('race', 5)) {
+        const gp = tb[ord[0]].pts - tb[ord[1]].pts;
+        if (gp >= 1 && gp <= 3) { cd['race|' + lg] = lr.r; n += write({ kind: 'race', val: 0.2, mag: 1.5, cid: ord[0], ctx: { c: clubName(ord[0]), opp: clubName(ord[1]), lg: L, gp, k: lr.r }, thk: 'race|' + lg + '|' + S.season }, 2, 'rc' + lg).length; }
+      }
+      if (lr.r >= 10 && ready('scorer', 8)) {
+        const sc = G.World.scorers(lg, 3);
+        if (sc.length >= 2 && sc[0].st.lg[1] >= 6) { cd['scorer|' + lg] = lr.r; n += write({ kind: 'scorer', val: 0.3, mag: 1.4, pid: sc[0].id, ctx: ctxFor(sc[0], { k: sc[0].st.lg[1], r: lr.r }), thk: 'sc|' + lg + '|' + S.season }, 2, 'sc' + lg).length; }
+      }
+      const defL = G.LEAGUES[lg];
+      if (lr.r >= 18 && defL && defL.down && ord.length > defL.down + 4 && ready('rel', 8)) {
+        const zi = ord.length - defL.down, cid = ord[zi];
+        cd['rel|' + lg] = lr.r; n += write({ kind: 'rel', val: -0.3, mag: 1.3, cid, ctx: { c: clubName(cid), lg: L, rank: zi + 1 }, thk: 'rel|' + lg + '|' + S.season }, 2, 'rl' + lg).length;
+      }
+      if (lg === userLg) {
+        const cf = pr.cf, last = pr.cfr[lg];
+        if (last == null || lr.r !== last + 1) ord.forEach((id) => { delete cf[id]; }); // جولة فاتتنا: نبدأ العدّ من جديد
+        pr.cfr[lg] = lr.r;
+        lr.list.forEach((m) => { [[m.h, m.hg - m.ag], [m.a, m.ag - m.hg]].forEach((e) => { const f = cf[e[0]] || (cf[e[0]] = { w: 0, nw: 0 }); if (e[1] > 0) { f.w++; f.nw = 0; } else { f.w = 0; f.nw++; } }); });
+        let bw = null, bl = null;
+        ord.forEach((id) => { const f = cf[id]; if (!f) return; if (f.w >= 5 && (!bw || f.w > cf[bw].w)) bw = id; if (f.nw >= 6 && (!bl || f.nw > cf[bl].nw)) bl = id; });
+        if (bw && ready('cwin', 3)) { cd['cwin|' + lg] = lr.r; n += write({ kind: 'cwin', val: 0.5, mag: 1.3, cid: bw, ctx: { c: clubName(bw), k: cf[bw].w, lg: L } }, 2, 'cw' + lg).length; }
+        if (bl && ready('cslump', 3)) { cd['cslump|' + lg] = lr.r; n += write({ kind: 'cslump', val: -0.5, mag: 1.3, cid: bl, ctx: { c: clubName(bl), k: cf[bl].nw, lg: L } }, 2, 'cs' + lg).length; }
+      }
       // أزمات الكبار
       if (lr.r >= 12 && G.LEAGUES[lg].tier === 1) {
         ord.forEach((id, i) => {
@@ -441,7 +547,11 @@
       if (stars.length) {
         const p = stars[Math.floor(H('rum' + w) * Math.min(stars.length, 24))];
         const big = Object.keys(S.clubs).map((k) => S.clubs[k]).filter((c) => c.lg && c.id !== p.club && (c.rep || 0) >= 84).sort((a, b) => b.rep - a.rep);
-        if (big.length) { const dest = pickH(big.slice(0, 8), 'rd' + w + p.id); n += write({ kind: 'rumor', val: 0, mag: 1, pid: p.id, ctx: ctxFor(p, { x: dest.name }) }, 2, 'ru').length; }
+        if (big.length) {
+          const dest = pickH(big.slice(0, 8), 'rd' + w + p.id), pr = Press.get();
+          n += write({ kind: 'rumor', val: 0, mag: 1, pid: p.id, ctx: ctxFor(p, { x: dest.name }), thk: 'r|' + p.id }, 2, 'ru').length;
+          if (!pr.saga[p.id]) pr.saga[p.id] = { to: dest.id, x: dest.name, w: wi(), st: 1 }; // الشائعة تتحوّل إلى قصة تتطوّر أو تتلاشى أو تتحقّق
+        }
       }
     }
     if (w % 5 === 2) {
@@ -460,19 +570,110 @@
     return n;
   }
 
+  // ---------- الانتقالات الفعلية (من سجلّ S.tlog) وتطوّر الشائعات ----------
+  // قراءة فقط: سجلّ الانتقالات تكتبه محاكاة السوق. أول مرور على حفظ قديم يعلّم المسجّل «مرئيًّا» بلا قصص كي لا ينفجر سيل أخبار قديمة.
+  function transfersNews(w) {
+    const S = G.S, pr = Press.get(), log = S.tlog || [];
+    if (!pr.tls) { pr.tls = log.map((e) => e.season + '|' + e.p + '|' + e.to); return 0; }
+    let n = 0, cnt = 0;
+    for (let i = log.length - 1; i >= 0 && cnt < 2; i--) { // الأقدم أولًا
+      const e = log[i], key = e.season + '|' + e.p + '|' + e.to;
+      if (pr.tls.indexOf(key) >= 0) continue;
+      pr.tls.push(key); if (pr.tls.length > 90) pr.tls.shift();
+      if (e.user || !C(e.to) || !(e.ovr >= 78 || e.fee >= 10000000)) continue;
+      const pl = P(e.p), nm = pl ? sur(pl) : String(e.name).split(/\s+/).slice(-1)[0];
+      const saga = pr.saga[e.p], fee = e.fee > 0 ? U.money(e.fee) : 'لاعب حر';
+      const ctx = Object.assign(pl ? ctxFor(pl) : { p: nm, P: e.name, ovr: e.ovr, lg: 'الدوري' }, { p: nm, c: clubName(e.to), x: clubName(e.from), k: fee });
+      const big = e.fee >= 30000000;
+      if (saga && saga.to === e.to) { n += write({ kind: 'trfR', val: 0.5, mag: 3, pid: e.p, ctx, thk: 'r|' + e.p, close: true, big }, 2, 'tr' + e.p).length; delete pr.saga[e.p]; }
+      else { n += write({ kind: 'trf', val: big ? 0.4 : 0, mag: 2.5, pid: e.p, ctx, thk: saga ? 'r|' + e.p : null, close: !!saga, big }, big ? 3 : 2, 'tf' + e.p).length; if (saga) delete pr.saga[e.p]; }
+      cnt++;
+    }
+    return n;
+  }
+  function sagas(w) {
+    const S = G.S, pr = Press.get(), now = wi();
+    let n = 0;
+    Object.keys(pr.saga).forEach((id) => {
+      const sg = pr.saga[id], p = P(id), age = now - sg.w;
+      if (!p || age > 14) { delete pr.saga[id]; return; }
+      const dest = C(sg.to);
+      if (!dest) { delete pr.saga[id]; return; }
+      const ctx = ctxFor(p, { x: sg.x });
+      if (sg.st === 1 && age >= 2 && age <= 4 && H('sg2|' + id + '|' + now) < 0.6) { n += write({ kind: 'rumor2', val: 0, mag: 1.5, pid: id, ctx, thk: 'r|' + id }, 2, 'r2').length; sg.st = 2; }
+      else if (age >= 6 && H('sgx|' + id) < 0.8) { n += write({ kind: 'rumorX', val: H('sgv|' + id) < 0.5 ? -0.4 : 0, mag: 1.2, pid: id, ctx, thk: 'r|' + id, close: true }, 2, 'rx').length; delete pr.saga[id]; }
+    });
+    return n;
+  }
+
+  // ---------- أخبارك الأسبوعية: العودة من الإصابة، منافسو الجيل، معاينة المباراة ----------
+  const PG_OF = { GK: 'GK', CB: 'D', LB: 'D', RB: 'D', CDM: 'M', CM: 'M', CAM: 'M', ST: 'A', LW: 'A', RW: 'A' };
+  function userWeekly(w) {
+    const S = G.S, pr = Press.get(), u = P(S.user), me = pr.me;
+    if (!u || S.phase === 'retired') return 0;
+    let n = 0;
+    const idx = wi(), inj = u.inj > 0;
+    // 1) العودة من الإصابة
+    if (me.inj && !inj) {
+      const wk = clamp(idx - (me.injW || idx - 1), 1, 40);
+      n += write({ kind: 'uBack', val: 0.5, mag: 2, pid: u.id, user: 1, ctx: ctxFor(u, { k: wk }), thk: 'ui|' + S.season, close: true }, 2, 'ub').length;
+    }
+    if (inj && !me.inj) me.injW = idx;
+    me.inj = inj ? 1 : 0;
+    // 2) سباق الجيل: كل ست جولات تقريبًا، أفضل زميل لك في المركز والعمر
+    if (w % 6 === 3 && S.phase === 'season') {
+      const lg = G.World.viewLg(), grp = PG_OF[u.pos];
+      let best = null;
+      G.World.leaguePlayers(lg).forEach((p) => { if (p.user || p.ntc || PG_OF[p.pos] !== grp || p.age > u.age + 2 || p.age < u.age - 4) return; if (!best || p.ovr > best.ovr) best = p; });
+      if (best) {
+        const d = u.ovr - best.ovr, val = d <= -3 ? -0.4 : d >= 3 ? 0.4 : 0;
+        const rk = best.id + '|' + Math.sign(val);
+        if (me.rv !== rk || w % 18 === 3) { me.rv = rk; n += write({ kind: 'uRival', val, mag: 1.4, pid: u.id, user: 1, strict: true, ctx: ctxFor(u, { x: sur(best), y: clubName(best.club), o: best.ovr }), thk: 'ur|' + S.season }, 2, 'urv').length; }
+      }
+    }
+    // 3) معاينة مباراة الدوري القادمة
+    const fx = S.phase === 'season' && G.Season.pending ? G.Season.pending() : null;
+    if (fx && fx.comp === 'LL' && !inj && !(u.susp > 0) && pr.preW !== idx && H('pre|' + idx) < 0.6) {
+      const oppId = fx.h === u.club ? fx.a : fx.h, oc = C(oppId);
+      if (oc) {
+        pr.preW = idx;
+        const rm = rankOf(u.club), ro = rankOf(oppId);
+        let tp = null, tg = 0;
+        Object.keys(S.players).forEach((id) => { const q = S.players[id]; if (q.club === oppId && !q.user && q.st && q.st.lg && q.st.lg[1] > tg) { tg = q.st.lg[1]; tp = q; } });
+        const gap = rm.rank && ro.rank ? ro.rank - rm.rank : 0;
+        n += write({ kind: 'uPre', val: gap >= 4 ? 0.5 : gap <= -4 ? -0.5 : 0, mag: 1, pid: u.id, user: 1, strict: true, ctx: ctxFor(u, { opp: oc.name, rkm: rm.rank, rko: ro.rank, x: tp ? sur(tp) : '', y: tg }) }, 1, 'upre').length;
+      }
+    }
+    return n;
+  }
+
   // ---------- مباريات المستخدم ----------
+  const ATTP = { ST: 1, LW: 1, RW: 1, CAM: 1 };
+  const MILE_S = [5, 10, 15, 20, 25, 30, 40], MILE_C = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
   Press.afterMatch = (sum) => {
-    const S = G.S, u = P(S.user), my = sum.userSide;
-    if (!(sum.mins > 0)) return 0;
+    const S = G.S, u = P(S.user), my = sum.userSide, pr = Press.get(), me = pr.me;
+    const played = sum.mins > 0, idx = S.season * 100 + S.week, cd = (pr.ucd = pr.ucd || {});
+    const ready = (kind, gap) => cd[kind] == null || idx - cd[kind] >= gap;
     const gf = my === 'h' ? sum.score.h : sum.score.a, ga = my === 'h' ? sum.score.a : sum.score.h, opp = my === 'h' ? sum.a : sum.h;
+    const g0 = sum.g || 0;
+    // ---- عدّادات الأسابيع الأخيرة (تُحدَّث دائمًا) ----
+    const bnBefore = me.bn || 0, runBefore = me.run || 0, dryBefore = me.dry || 0;
+    if (played) { me.bn = 0; me.run = g0 > 0 ? runBefore + 1 : 0; me.dry = g0 > 0 ? 0 : dryBefore + 1; }
+    else if (!(u.inj > 0) && !(u.susp > 0)) me.bn = bnBefore + 1;
+    if (!played) {
+      // لم تشارك: «حبيس الدكة» بعد ثلاث ثم ست مباريات
+      if ((me.bn === 3 || me.bn === 6) && ready('uBench', 3)) {
+        cd.uBench = idx;
+        return write({ kind: 'uBench', val: -0.5, mag: 1.6, pid: u.id, user: 1, ctx: ctxFor(u, { k: me.bn, opp: clubName(opp) }), thk: 'ub|' + S.season }, 2, 'ubn' + sum.fixId).length;
+      }
+      return 0;
+    }
     const r = sum.rating || 6.4, k = [];
     if (sum.g) k.push(sum.g + (sum.g === 1 ? ' هدف' : ' أهداف'));
     if (sum.as) k.push(sum.as + (sum.as === 1 ? ' صناعة' : ' صناعات'));
     const ctx = ctxFor(u, { opp: clubName(opp), g: sum.g, a: sum.as, r: r.toFixed(1), k: k.join(' و') || 'أداء مميز', sc: gf + '-' + ga, club: clubName(u.club) });
     ctx.c = ctx.c || clubName(u.club);
     let ev = null, nArt = 1;
-    const pr = Press.get(), idx = S.season * 100 + S.week, cd = (pr.ucd = pr.ucd || {});
-    const ready = (kind, gap) => cd[kind] == null || idx - cd[kind] >= gap;
     const sig = (r - 6.5) + 1.2 * sum.g + 0.6 * sum.as + (sum.motm ? 0.8 : 0);
     if (sum.red) { ev = { kind: 'uRed', val: -0.8, mag: 3, pid: u.id, user: 1, big: true, ctx }; nArt = 3; }
     else if (sum.g >= 3) { ev = { kind: 'uHat', val: 1, mag: 4, pid: u.id, user: 1, big: true, ctx }; nArt = 3; }
@@ -481,10 +682,39 @@
     else if (sum.mins >= 30 && sig >= 2.2 && ready('uPraise', 4)) { ev = { kind: 'uPraise', val: 0.4, mag: 1, pid: u.id, user: 1, ctx }; nArt = 1; }
     else if (sum.mins >= 45 && r <= 5.6 && ready('uCrit', 4)) { ev = { kind: 'uCrit', val: -0.4, mag: 1, pid: u.id, user: 1, ctx }; nArt = 1; }
     if (ev) cd[ev.kind] = idx;
-    if (!ev) return 0;
-    const made = write(ev, nArt, 'um' + sum.fixId);
-    if (ev.big && made.length && G.Inbox) { const a = made[0]; G.Inbox.add('news', 'الصحافة: ' + a.h, a.b); }
-    return made.length;
+    let made = 0;
+    if (ev) {
+      const m1 = write(ev, nArt, 'um' + sum.fixId);
+      made += m1.length;
+      if (ev.big && m1.length && G.Inbox) { const a1 = m1[0]; G.Inbox.add('news', 'الصحافة: ' + a1.h, a1.b); }
+    }
+    // ---- أحداث جانبية (Build 39): حدث واحد كحدٍّ أقصى بعد الحدث الرئيسي، بالأولوية ----
+    let car = null; try { car = G.Season.careerTotals(); } catch (e) { car = null; }
+    const club = u.club, sg = ((u.st.lg || [])[1] || 0) + ((u.st.uc || [])[1] || 0) + ((u.st.cp || [])[1] || 0);
+    let debut = null;
+    if (me.club == null) { me.club = club; if (car && car.apps <= 1) debut = 'في مسيرته'; }
+    else if (me.club !== club) { me.club = club; debut = 'مع ناديه الجديد'; }
+    let side = null;
+    const mk = (kind, val, mag, extra, nA, big, thk) => ({ ev: { kind, val, mag, pid: u.id, user: 1, big, ctx: Object.assign({}, ctx, extra), thk, close: kind === 'brk', strict: kind === 'uMotm' || kind === 'uBig' }, n: nA });
+    if (debut) side = mk('uDebut', 0.3, 2, { x: debut }, 2, false);
+    else if (car && g0 > 0 && car.g - g0 === 0) side = mk('uFirst', 0.9, 3, { x: 'في مسيرته' }, 3, true);
+    if (!side && g0 > 0) {
+      const ms = MILE_S.find((m) => sg - g0 < m && sg >= m), mc = car ? MILE_C.find((m) => car.g - g0 < m && car.g >= m) : null;
+      if (mc) side = mk('uMile', 0.9, 3, { x: 'الهدف رقم ' + mc + ' في مسيرته' }, 2, true);
+      else if (ms) side = mk('uMile', 0.8, 2.2, { x: ms + (ms <= 10 ? ' أهداف' : ' هدفًا') + ' هذا الموسم' }, 2, false);
+    }
+    if (!side && sum.inj > 0) side = mk('uInj', -0.6, 2, { k: sum.inj }, 2, false, 'ui|' + S.season);
+    if (!side && g0 > 0 && dryBefore >= 5 && ATTP[u.pos]) side = mk('brk', 0.8, 2.4, { k: dryBefore }, 2, false, 'ud|' + S.season);
+    if (!side && g0 > 0 && (me.run === 3 || me.run === 5 || me.run === 7) && ready('uRun', 2)) { cd.uRun = idx; side = mk('uRun', 0.8, 2, { k: me.run }, 2, false); }
+    if (!side && g0 === 0 && ATTP[u.pos] && (me.dry === 5 || me.dry === 8) && sum.mins >= 45 && ready('uDry', 3)) { cd.uDry = idx; side = mk('uDry', -0.6, 1.8, { k: me.dry }, 2, false, 'ud|' + S.season); }
+    if (!side && sum.motm && (!ev || (ev.kind !== 'uPraise' && ev.kind !== 'uHat')) && ready('uMotm', 3)) { cd.uMotm = idx; side = mk('uMotm', gf >= ga ? 0.7 : -0.3, 1.6, {}, 1, false); }
+    if (!side && Math.abs(gf - ga) >= 4 && ready('uBig', 3) && H('ubig|' + sum.fixId) < 0.7) { cd.uBig = idx; side = mk('uBig', gf > ga ? 0.7 : -0.7, 1.2, {}, 1, false); }
+    if (side) {
+      const m2 = write(side.ev, side.n, 'ux' + side.ev.kind + sum.fixId);
+      made += m2.length;
+      if (side.ev.big && m2.length && G.Inbox) G.Inbox.add('news', 'الصحافة: ' + m2[0].h, m2[0].b);
+    }
+    return made;
   };
 
   // ---------- نهاية موسم المستخدم ----------
@@ -492,7 +722,7 @@
     const S = G.S, u = P(S.user);
     const s = row.lg, tot = s.g + row.uc.g, ass = s.a + row.uc.a, apps = s.apps + row.uc.apps;
     if (apps < 5) return 0;
-    const avg = apps ? ((s.avg * s.apps + row.uc.avg * row.uc.apps) / apps) : 0, k = tot + ' هدف و' + ass + ' صناعة في ' + apps + ' مباراة';
+    const avg = apps ? ((s.avg * s.apps + row.uc.avg * row.uc.apps) / apps) : 0, k = G.PressGen.cnt(tot, 'هدف واحد', 'هدفين', 'أهداف', 'هدفًا') + ' و' + G.PressGen.cnt(ass, 'صناعة واحدة', 'صناعتين', 'صناعات', 'صناعة') + ' في ' + G.PressGen.cnt(apps, 'مباراة', 'مباراتين', 'مباريات', 'مباراة');
     const ctx = ctxFor(u, { r: avg.toFixed(2), k, c: clubName(row.club), x: G.leagueName(row.lgId) });
     let n = 0;
     if (row.trophies.liga || row.trophies.d2) n += write({ kind: 'uTitle', val: 1, mag: 4, pid: u.id, user: 1, big: true, ctx: Object.assign({}, ctx, { x: G.leagueName(row.lgId) }) }, 3, 'ut').length;

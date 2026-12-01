@@ -45,3 +45,15 @@ html[data-q="low"] .chip, html[data-q="low"] .mvb, html[data-q="low"] .mvb2, htm
 /* ---------- 5) أيقونات صغيرة: خط أسمك قليلًا كي لا تبهت عند 12–14px ---------- */
 /* الخط يُقرأ من متغيّر --ic-sw (الافتراضي 1.9) داخل رمز SVG المرجعي */
 .tri .ic, .hchip .ic, .pill .ic, .mc-rib .ic, th .ic, .sm .ic, .f5row .ic { --ic-sw: 2.3; }
+
+/* ---------- Build 39: الصحافة الذكية — اسم الكاتب وتطوّرات القصة في قارئ الخبر ---------- */
+.nws-by { margin: -2px 0 10px; font-size: 12.5px; color: var(--mut); } .nws-by b { color: #cfd9f5; font-weight: 800; }
+.nws-th { margin: 4px 0 12px; padding: 10px 12px 6px; border-radius: var(--r-m); background: rgb(255 255 255 / .04); border: var(--hair) solid var(--line); }
+.nws-th h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 900; color: #cfd9f5; } .nws-th h4 .ic { width: 15px; height: 15px; }
+.nws-thr { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 2px; background: none; border: 0; border-top: var(--hair) solid var(--line); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.nws-thr:first-of-type { border-top: 0; }
+.nws-thr > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--nc, #8fb8ff); }
+.nws-thr > span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.5; font-weight: 700; overflow-wrap: anywhere; }
+.nws-thr > small { flex: none; font-size: 11.5px; color: var(--mut); }
+.nws-thr.on { background: rgb(255 255 255 / .06); border-radius: 8px; } .nws-thr.on > span { color: #fff; font-weight: 900; }
+.nws-thr:active { filter: brightness(1.2); }
