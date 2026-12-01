@@ -30,7 +30,7 @@ with sync_playwright() as p:
     check(all(now[k] == st[k] for k in now), 'نفس التقدّم واللاعبين والرصيد بعد التحميل: %s' % now)
     check(ev(page, 'G.Save.slot') == 1, 'الحفظ القديم في الخانة 1')
     check(ev(page, 'G.S.training.focus') == 'sho', 'تركيز التدريب المحفوظ كما هو (sho)')
-    check(ev(page, 'G.VERSION') == '4.10' and ev(page, "!!document.querySelector('link[href*=\"polish.css\"]')"), 'النسخة الجديدة: الإصدار 4.10 وpolish.css محمّل')
+    check(float(ev(page, 'G.VERSION')) >= 4.10 and ev(page, "!!document.querySelector('link[href*=\"polish.css\"]')"), 'النسخة الجديدة: الإصدار 4.10 وpolish.css محمّل')
     check(ev(page, "G.UI.stageSuspended()") is True and ev(page, "G.UI.prefs.stage") is True, 'تفضيل الملعب المحفوظ (مفعَّل) لم يُمسّ لكن العرض معلَّق')
     check(ev(page, "JSON.parse(localStorage.getItem('fcc_prefs_v1')).stage") is True, 'التفضيل في التخزين كما هو (يعود الملعب لاحقًا بإعداد المستخدم نفسه)')
         # عمودي: كل المسارات

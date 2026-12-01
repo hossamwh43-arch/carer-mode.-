@@ -47,3 +47,5 @@ jobs:
         run: node tests/engine/b29_uel.js
       - name: معدل العروض وسقفها وحصة النافذة (Build 29)
         run: node tests/engine/b29_offers.js
+      - name: الصحافة الذكية — محرك الصياغة والتنويع وذاكرة القصص والحتمية واستقلال المحاكاة (Build 39)
+        run: node tests/engine/b39_press.js

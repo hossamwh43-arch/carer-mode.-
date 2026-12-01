@@ -14,7 +14,11 @@
   // ---------- فن القصة: أيقونة وتدرّج حسب النوع والنبرة (بلا صور خارجية) ----------
   const KIND_IC = { hat: 'ball', brace: 'ball', assist: 'assist', star: 'star', stinker: 'arrowdown', drought: 'hourglass', streak: 'flame', injury: 'plus', upset: 'bolt', fest: 'party', leader: 'crown', crisis: 'warn',
     ucl: 'ucl', uclwin: 'trophy2', rumor: 'swap', young: 'sprout', veteran: 'old', bdm: 'gem', bdc: 'crown', tourwin: 'globe', tourup: 'globe',
-    uPraise: 'star', uCrit: 'arrowdown', uRed: 'cardred', uHat: 'ball', uTitle: 'trophy', uRel: 'handshake', uSeason: 'calendar' };
+    uPraise: 'star', uCrit: 'arrowdown', uRed: 'cardred', uHat: 'ball', uTitle: 'trophy', uRel: 'handshake', uSeason: 'calendar',
+    // Build 39
+    brk: 'ball', back: 'plus', trf: 'swap', trfR: 'swap', rumor2: 'swap', rumorX: 'swap', race: 'crown2', scorer: 'target', rel: 'arrowdown', cwin: 'flame', cslump: 'arrowdown',
+    uPre: 'pitch', uDebut: 'whistle', uFirst: 'ball', uMile: 'gem', uRun: 'flame', uDry: 'hourglass', uBench: 'bench', uBack: 'plus', uInj: 'plus', uMotm: 'star', uBig: 'bolt', uRival: 'users',
+    uMove: 'swap', uReq: 'door', uDeal: 'handshake' };
   const TONE_CLS = { p: 'nt-p', c: 'nt-c', n: 'nt-n' };
   const TONE_PILL = { p: 'g', c: 'r', n: 'b' };
   const art = (a) => UI.ico(KIND_IC[a.k] || 'news');
@@ -25,11 +29,13 @@
   // ---------- السكك: كل خبر يذهب إلى أول سكة تناسبه ----------
   const RAILS = [
     ['u', 'عنك', 'user', (a) => !!a.u],
-    ['lg', 'الدوريات والقارة', 'ucl', (a) => ['upset', 'fest', 'leader', 'crisis', 'ucl', 'uclwin'].indexOf(a.k) >= 0],
-    ['mk', 'ميركاتو وشائعات', 'swap', (a) => a.k === 'rumor'],
-    ['st', 'نجوم ومواهب', 'star', (a) => ['hat', 'brace', 'assist', 'star', 'stinker', 'drought', 'streak', 'injury', 'young', 'veteran'].indexOf(a.k) >= 0],
+    ['lg', 'الدوريات والقارة', 'ucl', (a) => ['upset', 'fest', 'leader', 'crisis', 'ucl', 'uclwin', 'race', 'rel', 'cwin', 'cslump', 'scorer'].indexOf(a.k) >= 0],
+    ['mk', 'ميركاتو وشائعات', 'swap', (a) => ['rumor', 'rumor2', 'rumorX', 'trf', 'trfR'].indexOf(a.k) >= 0],
+    ['st', 'نجوم ومواهب', 'star', (a) => ['hat', 'brace', 'assist', 'star', 'stinker', 'drought', 'streak', 'injury', 'young', 'veteran', 'brk', 'back'].indexOf(a.k) >= 0],
     ['gl', 'الكرة الذهبية والبطولات', 'gem', (a) => ['bdm', 'bdc', 'tourwin', 'tourup'].indexOf(a.k) >= 0]
   ];
+
+  UI.newsMeta = { KIND_IC, RAILS }; // للاختبارات: كل نوع خبر له أيقونة وسكة
 
   function leadOf(list) {
     return list.find((a) => a.u && a.big) || list.find((a) => a.big) || list.find((a) => a.u) || list[0];
@@ -106,12 +112,22 @@
   };
 
   // قارئ القصة
+  // بقلم: كاتب العمود بحسب الصحيفة (بيانات المقال الجديدة فقط؛ المقالات القديمة بلا كاتب)
+  const byline = (a, o) => (a.by != null && o.by && o.by[a.by] ? '<div class="nws-by">بقلم <b>' + esc(o.by[a.by]) + '</b> · ' + esc(o.n) + '</div>' : '');
+  // تطوّرات القصة: مقالات الخيط نفسه (جفاف ثم كسره، شائعة ثم تطوّرها، سباق اللقب…) من الأقدم إلى الأحدث
+  const thread = (a) => {
+    if (!a.th) return '';
+    const rel = feed().filter((x) => x.th === a.th && x.id !== a.id);
+    if (!rel.length) return '';
+    const seen = {}, rows = [a].concat(rel).sort((x, y) => x.id - y.id).filter((x) => (seen[x.h] ? false : (seen[x.h] = true))).slice(-6);
+    return '<div class="nws-th"><h4>' + UI.ico('refresh') + ' تطوّرات القصة</h4>' + rows.map((x) => '<button class="nws-thr' + (x.id === a.id ? ' on' : '') + '" data-a="newsOpen" data-v="' + x.id + '"><i class="' + TONE_CLS[x.t] + '"></i><span>' + esc(x.h) + '</span><small>' + wk(x) + '</small></button>').join('') + '</div>';
+  };
   UI.on('newsOpen', (id) => {
     const a = byId(id);
     if (!a) return false;
     const o = G.Press.OUTLETS[a.o], P = a.pid ? G.S.players[a.pid] : null;
     UI.sheet('<div class="nws-sh ' + TONE_CLS[a.t] + '"><div class="nws-sh-art">' + art(a) + '</div><div class="nws-sh-meta"><span class="pill ' + TONE_PILL[a.t] + '">' + G.Press.TONE_AR[a.t] + '</span>' + (a.u ? '<span class="pill y">عنك</span>' : '') +
-      '<span class="mut sm">' + esc(o.n) + ' · ' + wk(a) + '</span></div><h3 class="nws-sh-h">' + esc(a.h) + '</h3><p class="nws-sh-b">' + esc(a.b) + '</p>' +
+      '<span class="mut sm">' + esc(o.n) + ' · ' + wk(a) + '</span></div><h3 class="nws-sh-h">' + esc(a.h) + '</h3>' + byline(a, o) + '<p class="nws-sh-b">' + esc(a.b) + '</p>' + thread(a) +
       (P ? '<div class="nws-sh-p">' + UI.badge(P.club, 28) + '<div><b>' + esc(P.n) + '</b><small>' + esc(UI.cname(P.club)) + ' · ' + G.POS_AR[P.pos] + ' · ' + P.age + ' سنة</small></div><span class="ovr-mini">' + P.ovr + '</span></div>' : '') +
       '<p class="sm mut">النص مُحاكاة والصحيفة خيالية.</p><button class="btn pri" data-a="closeSheet">إغلاق</button></div>');
     return false;

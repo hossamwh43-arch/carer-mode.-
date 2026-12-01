@@ -38,7 +38,7 @@ check(ko == kn, 'مفاتيح حالة اللعبة الجذرية متطابق�
 check(ro == rn, 'حالة المولّد العشوائي متطابقة بعد %d أسبوعًا (%s / %s)' % (WEEKS, ro, rn))
 def diff(a, c, path='', out=None):
     out = out if out is not None else []
-    if len(out) > 8: return out
+    if len(out) > 30: return out
     if isinstance(a, dict) and isinstance(c, dict):
         for k in sorted(set(a) | set(c)):
             if k not in a or k not in c: out.append(path + '/' + k + ' (مفقود)')
@@ -53,8 +53,15 @@ def diff(a, c, path='', out=None):
 for o in (so, sn):
     o.pop('created', None); o.pop('savedAt', None)
     if isinstance(o.get('check'), dict): o['check'].pop('t', None)
+# Build 39 «الصحافة الذكية»: محتوى الصحافة (S.press) هو الطبقة الوحيدة التي تتغيّر عمدًا (أخبار أكثر وحقول ذاكرة جديدة).
+# كل ما عداها — اللاعبون والدوري والمال والمباريات والعشوائية — يجب أن يبقى متطابقًا حرفيًا مع الإصدار المنشور.
+# (استقلال المحاكاة عن الصحافة مُثبَت أيضًا في tests/engine/b39_press.js بمقارنة التشغيل مع/بدون الصحافة.)
+pro, prn = so.pop('press', None), sn.pop('press', None)
+check(pro is not None and prn is not None, 'حالة الصحافة موجودة في الإصدارين (تُستثنى من المقارنة عمدًا: محتوى لا محاكاة)')
 d = diff(so, sn)
-check(not d, 'حالة اللعبة بعد %d أسبوعًا متطابقة بين Build 26 والجديد %s' % (WEEKS, d[:6]))
-check(len(rawo) > 0 and len(rawn) > 0 and len(rawo) == len(rawn), 'حجم نص الحفظ في التخزين متطابق (%d / %d)' % (len(rawo), len(rawn)))
+check(not d, 'حالة اللعبة (من دون الصحافة) بعد %d أسبوعًا متطابقة بين المنشور والجديد %s' % (WEEKS, d[:6]))
+szo, szn = len(json.dumps(so, sort_keys=True)), len(json.dumps(sn, sort_keys=True))
+check(szo == szn, 'حجم حالة اللعبة من دون الصحافة متطابق (%d / %d)' % (szo, szn))
+check(len(rawo) > 0 and len(rawn) > 0, 'الحفظ يُكتب في التخزين في الإصدارين (الحجم يختلف بقدر الصحافة: %d / %d)' % (len(rawo), len(rawn)))
 check(not errors, 'لا أخطاء JS %s' % errors[:3])
 finish()
