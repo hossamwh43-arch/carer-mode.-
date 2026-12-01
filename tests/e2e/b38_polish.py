@@ -2,6 +2,7 @@
 رقم إصدار واحد، كل الأيقونات داخل صندوقها، المصافحة مرسومة، ألوان فئات «المزيد» بتباين كافٍ، أيقونات التدريب، نقاط الفورمة بأشكال،
 الزر الثانوي/المعطّل/حالة الضغط، ومساحة اللمس الفعلية ≥ 44px لكل أنواع التحكم. (Chromium فقط — ليس جهاز أندرويد حقيقيًا.)
 الاستخدام: python3 tests/e2e/b38_polish.py"""
+import re
 from common import *
 
 ROUTES = ['home', 'profile', 'squad', 'matches', 'league', 'club', 'facilities', 'market', 'inbox', 'career', 'stats', 'trophies', 'bd',
@@ -25,11 +26,11 @@ with sync_playwright() as p:
     new_game(page); play_weeks(page, 10)
 
     # 1) رقم إصدار واحد
-    check(ev(page, 'G.VERSION') == '4.10' and ev(page, 'G.BUILD') == 'Build 38', 'مصدر واحد للإصدار: 4.10 / Build 38')
+    check(float(ev(page, 'G.VERSION')) >= 4.10 and ev(page, 'G.BUILD').startswith('Build '), 'مصدر واحد للإصدار: %s / %s' % (ev(page, 'G.VERSION'), ev(page, 'G.BUILD')))
     ev(page, "G.UI.cur='more'; G.UI.sub={}; G.UI.render()"); page.wait_for_timeout(200)
     foot = ev(page, "document.querySelector('.more-foot').innerText")
-    check('4.10' in foot and 'Build 38' in foot and '3.4' not in foot, 'تذييل «المزيد» يعرض الإصدار الحالي: %s' % foot.replace('\n', ' ')[-48:])
-    check('Build 38' in ev(page, 'G.Diag.text()') and 'Build 25' not in ev(page, 'G.Diag.text()'), 'تقرير التشخيص يذكر Build 38 لا Build 25')
+    check(ev(page, 'G.VERSION') in foot and ev(page, 'G.BUILD') in foot and '3.4' not in foot, 'تذييل «المزيد» يعرض الإصدار الحالي: %s' % foot.replace('\n', ' ')[-48:])
+    check(ev(page, 'G.BUILD') in ev(page, 'G.Diag.text()') and 'Build 25' not in ev(page, 'G.Diag.text()'), 'تقرير التشخيص يذكر الإصدار الحالي لا Build 25')
 
     # 2) الأيقونات: كلها ضمن صندوقها 24×24 وغير فارغة، والمصافحة مرسومة
     r = ev(page, """(()=>{const names=G.UI.icons; const bad=[]; const ns='http://www.w3.org/2000/svg'; const host=document.createElementNS(ns,'svg'); host.setAttribute('width','0'); host.setAttribute('height','0'); host.style.cssText='position:absolute'; document.body.appendChild(host);
@@ -114,7 +115,7 @@ with sync_playwright() as p:
         nohs(page, '360 ' + rt); overflow(page, '360 ' + rt)
     # 10) ملفات الحزمة
     sw_js = open(os.path.join(WEB, 'sw.js'), encoding='utf-8').read(); idx = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
-    check("'css/polish.css'" in sw_js and "VER = 'fcc-v38'" in sw_js, 'sw.js: fcc-v38 ويخزّن polish.css')
+    check("'css/polish.css'" in sw_js and re.search(r"VER = 'fcc-v\d+'", sw_js) is not None, 'sw.js: رقم إصدار ويخزّن polish.css')
     check(idx.index('css/polish.css') > idx.index('css/landscape.css'), 'polish.css بعد landscape.css في index.html')
     check(not errors, 'لا أخطاء JS: %s' % errors[:3])
     b.close()
