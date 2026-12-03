@@ -1,0 +1,38 @@
+/* Build 40 «الفن»: مشاهد مسطّحة للأخبار والحالات الفارغة وبطاقة اللاعب. زينة فقط (لا تلمس الحالة). */
+.art { display: block; position: relative; overflow: hidden; line-height: 0; pointer-events: none;
+  --sk1: #1c3f7a; --sk2: #0c1c3a; --ac: #60a5fa; --gd: #fbbf24; --pt: #15523f; --ak: #071022; --lt: #f4f7fb; --rd: #ef4444; --gn: #22c55e; --md: #8ea0b8;
+  background: linear-gradient(180deg, var(--sk1), var(--sk2)); }
+.art-p { --sk1: #0f5a50; --sk2: #0a2c3a; --ac: #34d399; --pt: #14624b; }
+.art-c { --sk1: #6b1730; --sk2: #26101f; --ac: #fb7185; --gd: #f59e0b; --pt: #2c4a3a; }
+.art-n { --sk1: #1c3f7a; --sk2: #0c1c3a; --ac: #60a5fa; --pt: #15523f; }
+.art svg { display: block; width: 100%; height: 100%; }
+.art .k, .art .kk { fill: var(--ak); } .art .kk { opacity: .55; }
+.art .l { fill: var(--lt); } .art .a { fill: var(--ac); } .art .g { fill: var(--gd); } .art .r { fill: var(--rd); }
+.art .gr { fill: var(--gn); } .art .m { fill: var(--md); } .art .p { fill: var(--pt); } .art .cld { fill: #3b4a63; }
+.art .ls { stroke: var(--lt); fill: none; } .art .as { stroke: var(--ac); fill: none; } .art .ms { stroke: var(--md); fill: none; }
+.art .sl { stroke: var(--lt); fill: none; } .art .sa { stroke: var(--ac); fill: none; } .art .sg { stroke: var(--gd); fill: none; } .art .sk { stroke: var(--ak); fill: none; }
+.art .net { stroke: var(--lt); stroke-width: 1.4; fill: none; opacity: .3; }
+.art text { font-family: var(--f-n, system-ui), system-ui, sans-serif; font-weight: 800; }
+.art text.l { fill: var(--lt); } .art text.g { fill: var(--gd); } .art text.k2 { fill: var(--ak); }
+.art-l { height: 132px; border-radius: var(--cut-m, 10px) var(--cut-m, 10px) 0 0; margin: -16px -16px 12px; }
+.art-s { height: 84px; margin: -12px -12px 10px; }
+.art-t { width: 52px; height: 52px; border-radius: var(--cut-s, 8px); flex: none; }
+.art-t svg { transform: scale(1.9); transform-origin: 50% 46%; }
+.art-h { height: 120px; margin: 0 0 12px; border-radius: var(--cut-m, 10px); }
+.art-e { height: 112px; width: min(100%, 320px); margin: 0 auto 8px; border-radius: var(--cut-m, 10px); opacity: .92; }
+.art-hero { position: fixed; inset: 0 0 auto 0; height: auto; aspect-ratio: 8 / 3; max-height: 46vh; opacity: .8; z-index: -1; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.art-hero svg { height: 100%; }
+.fcard .fc-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fc-bg .cw { fill: #fff; } .fc-bg .cwl { stroke: #fff; fill: none; } .fc-bg path.cwl { stroke-linecap: round; }
+.t-elite .fc-bg .cw { fill: #bfe9ff; } .t-bronze .fc-bg .cw, .t-bronze .fc-bg .cwl { opacity: .85; }
+html[data-q="low"] .art-hero { -webkit-mask-image: none; mask-image: none; opacity: .6; }
+/* ربط المشاهد بغرفة الأخبار */
+.nws-lead .art-l { border-radius: 0; } .nws-lart, .nws-art { display: none; }
+.nws .art-s { height: 76px; margin: -12px -12px 2px; }
+.nws-ri.nws-ria { width: 52px; height: 52px; padding: 0; background: none; border-radius: var(--cut-s, 8px); overflow: hidden; }
+.nws-ri.nws-ria .art-t { width: 52px; height: 52px; }
+.nws-sh-art .art-h { margin: 0; }
+.empty-st .es-ic.es-art { width: 100%; height: auto; margin: 0 0 10px; border: 0; border-radius: 0; background: none; display: block; font-size: 0; }
+.empty-st .es-ic.es-art .art-e { margin: 0 auto; }
+/* الخلفية داخل .hero المعزول: z-index سالب خلف محتواه وفوق خلفية الجسم (خارجه يختفي خلف خلفية body) */
+.st-isl { isolation: isolate; }

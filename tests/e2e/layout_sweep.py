@@ -21,6 +21,8 @@ CHECK_JS = r"""(allow) => {
   // عناصر زخرفية مقصودة (علامة مائية مقصوصة): absolute + pointer-events:none. وأي عنصر يحتويها لا يُعدّ مقصوصًا بسببها
   const decor = [];
   app.querySelectorAll('*').forEach(el => { const c = getComputedStyle(el); if (c.position === 'absolute' && c.pointerEvents === 'none') { el.setAttribute('data-int', '1'); decor.push(el); } });
+  // Build 40: مشاهد .art مقصوصة بـ overflow:hidden (المصغّرات تكبّر الرسم 1.9× عمدًا)؛ أبناؤها لا يظهرون خارج صندوقها فلا تُعدّ خروجًا. صندوق .art نفسه يبقى مفحوصًا
+  app.querySelectorAll('.art *').forEach(el => el.setAttribute('data-int', '1'));
   app.querySelectorAll('*').forEach(el => {
     if (el.closest('[data-int]')) return;
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;

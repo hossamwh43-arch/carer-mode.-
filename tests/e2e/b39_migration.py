@@ -31,7 +31,7 @@ with sync_playwright() as p:
     page.goto(URL); page.wait_for_selector('.cine, #app'); page.wait_for_timeout(700)
     now = ev(page, STATE)
     check(all(now[k] == st[k] for k in now), 'نفس التقدّم واللاعبين والرصيد بعد التحميل: %s' % now)
-    check(ev(page, 'G.VERSION') == '4.11' and ev(page, 'G.BUILD') == 'Build 39', 'النسخة الجديدة: 4.11 / Build 39')
+    check(float(ev(page, 'G.VERSION')) >= 4.11 and ev(page, 'G.BUILD').startswith('Build'), 'النسخة الجديدة: %s / %s (≥ 4.11)' % (ev(page, 'G.VERSION'), ev(page, 'G.BUILD')))
     feed_new = ev(page, "G.Press.get().feed.map(a=>a.h)")
     check(feed_new == feed_old, 'كل الأخبار القديمة محفوظة بنصوصها كما هي (%d)' % len(feed_new))
     check(ev(page, "G.Press.get().rc.length===0 && !!G.Press.get().thr && !!G.Press.get().saga && !!G.Press.get().me"), 'الحقول الجديدة تتكوّن كسولًا عند أول استعمال')
