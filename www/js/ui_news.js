@@ -22,6 +22,8 @@
   const TONE_CLS = { p: 'nt-p', c: 'nt-c', n: 'nt-n' };
   const TONE_PILL = { p: 'g', c: 'r', n: 'b' };
   const art = (a) => UI.ico(KIND_IC[a.k] || 'news');
+  // Build 40: مشهد مسطّح مرسوم لكل خبر (زينة؛ يرجع فارغًا إن غاب ui_art.js فيبقى الشكل القديم)
+  const scene = (a, size) => (UI.art ? UI.art.scene(a.k, a.t, a.id, size) : '');
   const feed = () => (G.Press ? G.Press.get().feed : []);
   const byId = (id) => feed().find((x) => x.id === Number(id));
   const wk = (a) => (a.s === S_().season ? 'الأسبوع ' + a.w : G.Season.label(a.s) + ' · أ' + a.w);
@@ -43,14 +45,14 @@
 
   function story(a, isNew) {
     const o = G.Press.OUTLETS[a.o];
-    return '<button class="nws ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '"><span class="nws-art">' + art(a) + '</span>' +
+    return '<button class="nws ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '">' + scene(a, 's') + '<span class="nws-art">' + art(a) + '</span>' +
       '<span class="nws-top"><i class="nws-lt">' + esc(o.n.charAt(0)) + '</i><span>' + esc(o.n) + '</span>' + (isNew ? '<em class="nws-new">جديد</em>' : '') + '</span>' +
       '<b class="nws-h">' + esc(a.h) + '</b><span class="nws-f"><span>' + G.Press.TONE_AR[a.t] + '</span><span>' + wk(a) + '</span></span></button>';
   }
 
   function leadCard(a, isNew) {
     const o = G.Press.OUTLETS[a.o], P = a.pid ? G.S.players[a.pid] : null;
-    return '<button class="nws-lead ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '"><span class="nws-lart">' + art(a) + '</span>' +
+    return '<button class="nws-lead ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '">' + scene(a, 'l') + '<span class="nws-lart">' + art(a) + '</span>' +
       '<span class="nws-ltop"><span class="pill ' + TONE_PILL[a.t] + '">' + G.Press.TONE_AR[a.t] + '</span>' + (a.u ? '<span class="pill y">عنك</span>' : '') + (isNew ? '<span class="pill y">جديد</span>' : '') + '<span class="nws-lo">' + esc(o.n) + ' · ' + wk(a) + '</span></span>' +
       '<span class="nws-lh">' + esc(a.h) + '</span><span class="nws-lb">' + esc(a.b) + '</span>' +
       '<span class="nws-lf">' + (P && !a.u ? '<span>' + esc(P.n) + ' · ' + esc(UI.cname(P.club)) + '</span>' : '<span></span>') + '<span class="nws-more">اقرأ القصة ' + UI.ico('arrowl') + '</span></span></button>';
@@ -92,7 +94,7 @@
       if (!rows.length) return h + UI.empty('news', 'لا أخبار بهذا الترشيح', 'جرّب نبرة أو صحيفة أخرى.');
       h += '<div class="nws-list">' + rows.slice(0, lim).map((a) => {
         const o = G.Press.OUTLETS[a.o];
-        return '<button class="nws-row ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '"><span class="nws-ri">' + art(a) + '</span><span class="nws-rt"><b>' + esc(a.h) + '</b><small>' + esc(o.n) + ' · ' + wk(a) + (a.id > base ? ' · <em>جديد</em>' : '') + '</small></span></button>';
+        return '<button class="nws-row ' + TONE_CLS[a.t] + '" data-a="newsOpen" data-v="' + a.id + '"><span class="nws-ri' + (UI.art ? ' nws-ria' : '') + '">' + (scene(a, 't') || art(a)) + '</span><span class="nws-rt"><b>' + esc(a.h) + '</b><small>' + esc(o.n) + ' · ' + wk(a) + (a.id > base ? ' · <em>جديد</em>' : '') + '</small></span></button>';
       }).join('') + '</div>';
       if (rows.length > lim) h += '<button class="btn" data-a="pressMore">عرض المزيد (' + (rows.length - lim) + ')</button>';
       return h + disclaimer();
@@ -126,7 +128,7 @@
     const a = byId(id);
     if (!a) return false;
     const o = G.Press.OUTLETS[a.o], P = a.pid ? G.S.players[a.pid] : null;
-    UI.sheet('<div class="nws-sh ' + TONE_CLS[a.t] + '"><div class="nws-sh-art">' + art(a) + '</div><div class="nws-sh-meta"><span class="pill ' + TONE_PILL[a.t] + '">' + G.Press.TONE_AR[a.t] + '</span>' + (a.u ? '<span class="pill y">عنك</span>' : '') +
+    UI.sheet('<div class="nws-sh ' + TONE_CLS[a.t] + '"><div class="nws-sh-art">' + (scene(a, 'h') || art(a)) + '</div><div class="nws-sh-meta"><span class="pill ' + TONE_PILL[a.t] + '">' + G.Press.TONE_AR[a.t] + '</span>' + (a.u ? '<span class="pill y">عنك</span>' : '') +
       '<span class="mut sm">' + esc(o.n) + ' · ' + wk(a) + '</span></div><h3 class="nws-sh-h">' + esc(a.h) + '</h3>' + byline(a, o) + '<p class="nws-sh-b">' + esc(a.b) + '</p>' + thread(a) +
       (P ? '<div class="nws-sh-p">' + UI.badge(P.club, 28) + '<div><b>' + esc(P.n) + '</b><small>' + esc(UI.cname(P.club)) + ' · ' + G.POS_AR[P.pos] + ' · ' + P.age + ' سنة</small></div><span class="ovr-mini">' + P.ovr + '</span></div>' : '') +
       '<p class="sm mut">النص مُحاكاة والصحيفة خيالية.</p><button class="btn pri" data-a="closeSheet">إغلاق</button></div>');

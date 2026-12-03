@@ -166,7 +166,7 @@
 
   // ---------- مكوّنات مشتركة ----------
   // حالة فارغة موحّدة: أيقونة + عنوان + شرح + زر اختياري
-  UI.empty = (ic, title, sub, btn) => '<div class="card empty-st"><div class="es-ic">' + UI.ico(ic) + '</div><h3>' + title + '</h3>' + (sub ? '<p class="sm mut">' + sub + '</p>' : '') + (btn || '') + '</div>';
+  UI.empty = (ic, title, sub, btn) => '<div class="card empty-st">' + (UI.art && UI.art.empty(ic) ? '<div class="es-ic es-art">' + UI.art.empty(ic) + '</div>' : '<div class="es-ic">' + UI.ico(ic) + '</div>') + '<h3>' + title + '</h3>' + (sub ? '<p class="sm mut">' + sub + '</p>' : '') + (btn || '') + '</div>';
 
   // حلقة نسبة متحرّكة (تُرسم بالحركة عند دخول الشاشة)
   UI.ring = (frac, big, small, size, cls) => {
