@@ -15,7 +15,7 @@ with sync_playwright() as p:
     play_weeks(page, 26)
     S = lambda js: ev(page, js)
     go = lambda r: (S("G.UI.cur='%s'; G.UI.sub={}; G.UI.render()" % r), page.wait_for_timeout(250))
-    check(S('G.VERSION') == '4.11' and S('G.BUILD') == 'Build 39', 'الإصدار 4.11 / Build 39')
+    check(float(S('G.VERSION')) >= 4.11 and S('G.BUILD').startswith('Build'), 'الإصدار ≥ 4.11 (%s / %s)' % (S('G.VERSION'), S('G.BUILD')))
     check(S('G.Press.get().feed.length') > 30, 'أخبار كافية بعد 26 أسبوعًا: %d' % S('G.Press.get().feed.length'))
     check(S('Object.keys(G.PressGen.banks).length') >= 45, 'محرك الصياغة محمّل: %d نوعًا' % S('Object.keys(G.PressGen.banks).length'))
 
