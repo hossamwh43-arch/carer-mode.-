@@ -49,3 +49,5 @@ jobs:
         run: node tests/engine/b29_offers.js
       - name: الصحافة الذكية — محرك الصياغة والتنويع وذاكرة القصص والحتمية واستقلال المحاكاة (Build 39)
         run: node tests/engine/b39_press.js
+      - name: القصص الكبرى متعددة المواسم وربط كل خبر بسابقه — بنوك، 9 مواسم، حتمية، عدم تأثير المحاكاة، ترحيل بلا arc (Build 41)
+        run: node tests/engine/b41_arcs.js
