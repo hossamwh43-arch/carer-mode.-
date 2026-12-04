@@ -1,0 +1,43 @@
+/* arcs.css — «القصص الكبرى» (Build 41): بطاقات الشريط، شاشة القصة، الأرشيف، وشارة القصة داخل الخبر. ألوان كل نوع عبر --ac (rgb). */
+.ac-rise { --ac: 84 200 132; } .ac-duel { --ac: 240 190 70; } .ac-riv { --ac: 120 165 255; } .ac-dyn { --ac: 255 160 80; }
+.ac-fall { --ac: 240 105 105; } .ac-vet { --ac: 178 142 255; } .ac-me { --ac: 70 205 205; }
+.arc-rail .arc-none { margin: 0 0 8px; }
+.arc-all { position: relative; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; min-height: 36px; font: inherit; font-size: var(--t-sm); font-weight: 700; color: var(--cc-hi); background: none; border: 0; cursor: pointer; } .arc-all .ic { width: 16px; height: 16px; } .arc-all::after { content: ""; position: absolute; inset-inline: -6px; inset-block: -6px; } .arc-all:active { opacity: .7; }
+.arc-sh .btn + .btn { margin-top: 8px; }
+.arc-c { flex: 0 0 min(256px, 78%); scroll-snap-align: start; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; text-align: start; min-height: 184px; padding: 12px; border-radius: var(--cut-m);
+  background: linear-gradient(170deg, rgb(var(--ac) / .2), rgb(255 255 255 / .02) 62%), var(--card); border: var(--hair) solid rgb(var(--ac) / .36); border-top: 3px solid rgb(var(--ac)); color: inherit; font: inherit; cursor: pointer; }
+.arc-c:active { filter: brightness(1.15); }
+.arc-c .art-s { height: 64px; margin: -12px -12px 0; }
+.arc-top { position: relative; display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: rgb(var(--ac)); font-weight: 800; }
+.arc-new { margin-inline-start: auto; font-style: normal; font-weight: 800; font-size: var(--t-xs); padding: 0 8px; border-radius: var(--r-s); background: var(--gold); color: #1a1200; }
+.arc-ic { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: var(--cut-xs); background: rgb(var(--ac) / .2); color: rgb(var(--ac)); } .arc-ic .ic { width: 15px; height: 15px; }
+.arc-ic.big { width: 44px; height: 44px; border-radius: var(--cut-s); } .arc-ic.big .ic { width: 24px; height: 24px; }
+.arc-t { position: relative; font-size: var(--t-lg); line-height: 1.45; font-weight: 900; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.arc-h { position: relative; font-size: var(--t-sm); line-height: 1.55; color: #cfd9f5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.arc-f { position: relative; margin-top: auto; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-xs); color: var(--mut); }
+.arc-dots { display: flex; align-items: center; gap: 4px; } .arc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--ac) / .45); } .arc-dots i.on { width: 10px; height: 10px; background: rgb(var(--ac)); }
+/* شاشة القصة */
+.arc-sh { text-align: start; } .arc-sh h3 { margin: 2px 0 0; font-size: var(--t-xl); line-height: 1.4; overflow-wrap: anywhere; }
+.arc-sh-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; } .arc-sh-head small { color: rgb(var(--ac, 255 255 255)); font-weight: 800; font-size: var(--t-xs); }
+.arc-meta { margin: 0 0 10px; }
+.arc-sx-w { margin: 0 0 12px; } .arc-sx-w > small { display: block; margin-bottom: 6px; color: var(--mut); font-size: var(--t-xs); } .arc-sx-w > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.arc-sx { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: var(--t-xs); font-weight: 700; border: var(--hair) solid var(--line); background: rgb(255 255 255 / .04); }
+.arc-sx.sx-p { color: #7be3a2; border-color: rgb(123 227 162 / .4); } .arc-sx.sx-c { color: #ff9a9a; border-color: rgb(255 154 154 / .4); }
+.arc-tl { position: relative; margin: 4px 0 12px; padding-inline-start: 18px; border-inline-start: 2px solid rgb(var(--ac, 255 255 255) / .35); }
+.arc-ch { position: relative; padding: 0 0 16px; } .arc-ch:last-child { padding-bottom: 2px; }
+.arc-ch > i { position: absolute; inset-inline-start: -26px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg, #0b1020); border: 3px solid rgb(var(--ac, 255 255 255)); } .arc-ch.fin > i { background: rgb(var(--ac, 255 255 255)); }
+.arc-chb small { display: block; color: var(--mut); font-size: var(--t-xs); margin-bottom: 2px; } .arc-chb b { display: block; font-size: var(--t-base); line-height: 1.55; overflow-wrap: anywhere; }
+.arc-chb p { margin: 4px 0 6px; font-size: var(--t-sm); line-height: 1.7; color: #cfd9f5; overflow-wrap: anywhere; }
+.arc-read { min-height: 44px; padding: 4px 14px; font-size: var(--t-sm); }
+.arc-next { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-m); background: rgb(var(--ac, 255 255 255) / .1); border: var(--hair) solid rgb(var(--ac, 255 255 255) / .3); line-height: 1.7; }
+/* الأرشيف */
+.arc-list { display: flex; flex-direction: column; margin: 8px 0 12px; border: var(--hair) solid var(--line); border-radius: var(--r-l); overflow: hidden; background: var(--card); }
+.arc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 12px; text-align: start; color: inherit; font: inherit; background: none; border: 0; border-bottom: var(--hair) solid var(--line); border-inline-start: 3px solid rgb(var(--ac)); cursor: pointer; } .arc-row:last-child { border-bottom: 0; }
+.arc-rt { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .arc-rt b { font-size: var(--t-base); line-height: 1.5; overflow-wrap: anywhere; } .arc-rt small { color: var(--mut); font-size: var(--t-xs); }
+/* شارة القصة داخل الخبر */
+.arc-chip { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin: 4px 0 10px; padding: 8px 12px; text-align: start; color: inherit; font: inherit; cursor: pointer;
+  border-radius: var(--r-m); background: linear-gradient(120deg, rgb(var(--ac) / .2), rgb(255 255 255 / .03)); border: var(--hair) solid rgb(var(--ac) / .4); }
+.arc-chip .arc-cb { flex: 1; min-width: 0; display: flex; flex-direction: column; } .arc-chip small { color: rgb(var(--ac)); font-weight: 800; font-size: var(--t-xs); } .arc-chip b { font-size: var(--t-base); line-height: 1.5; overflow-wrap: anywhere; }
+.arc-chip > .ic { flex: none; width: 16px; height: 16px; color: var(--mut); }
+.arc-prev { margin-top: 0; }
+html[data-q="low"] .arc-c .art { opacity: .55; }

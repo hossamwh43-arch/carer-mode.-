@@ -23,7 +23,7 @@
   const H = (key) => h01(seedOf() + '|' + key);
   const pickH = (arr, key) => arr[Math.floor(H(key) * arr.length) % arr.length];
   const sur = (p) => String(p.n).split(/\s+/).slice(-1)[0];
-  const fill = (s, ctx) => String(s).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] != null ? ctx[k] : '')).replace(/([لبوف])ـال/g, '$1ال').replace(/لال/g, 'لال').replace(/ـ(ال)/g, '$1').replace(/ـ(?=[\u0621-\u064A])/g, '');
+  const fill = (s, ctx) => String(s).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] != null ? ctx[k] : '')).replace(/لـال(?=[\u0621-\u064A])/g, 'لل').replace(/([بوف])ـال/g, '$1ال').replace(/ـ(ال)/g, '$1').replace(/ـ(?=[\u0621-\u064A])/g, '');
 
   // ---------- الصحف: النبرة [مديح، نقد، خبر] وميل كل صحيفة إلى أنواع الأخبار ----------
   // ملاحظة: الصحف خيالية، وأسماء اللاعبين حقيقية (data_players.js) لكن النصوص كلها مُحاكاة وتُعرَض بتنبيه في الواجهة.
@@ -263,6 +263,8 @@
     const pr = S.press;
     // حقول Build 39 تُنشأ كسولًا: الحفظ القديم يعمل كما هو ثم تتكوّن الذاكرة تدريجيًا
     if (!pr.rc) { pr.rc = []; pr.thr = {}; pr.thn = 0; pr.dr = {}; pr.inj = {}; pr.saga = {}; pr.cf = {}; pr.cfr = {}; pr.rc2 = {}; pr.me = {}; }
+    // Build 41: القصص الكبرى متعددة المواسم (act: جارية، dn: مكتملة، lk: آخر خبر لكل موضوع، chm/fp: ذاكرة ألقاب وأنداء الأندية). تُنشأ كسولًا فيبقى الحفظ القديم سليمًا
+    if (!pr.arc) pr.arc = { n: 0, act: [], dn: [], lk: {}, chm: null, fp: {}, cd: {} };
     return pr;
   };
   const wi = () => G.S.season * 39 + G.S.week; // عدّاد أسابيع متصل عبر المواسم
@@ -314,7 +316,11 @@
   }
   const GRP = { upset: 'lg', fest: 'lg', leader: 'lg', uPraise: 'user', uCrit: 'user', uRed: 'user', uHat: 'user', uTitle: 'user', uRel: 'user', uSeason: 'user', uMove: 'user', uReq: 'user', uDeal: 'user', uclwin: 'ucl', tourwin: 'tour', tourup: 'tour',
     uPre: 'user', uDebut: 'user', uFirst: 'user', uMile: 'user', uRun: 'user', uDry: 'user', uBench: 'user', uBack: 'user', uInj: 'user', uMotm: 'user', uBig: 'user', uRival: 'user',
-    brk: 'drought', back: 'injury', trf: 'rumor', trfR: 'rumor', rumor2: 'rumor', rumorX: 'rumor', race: 'lg', rel: 'lg', scorer: 'lg', cwin: 'lg', cslump: 'lg' };
+    brk: 'drought', back: 'injury', trf: 'rumor', trfR: 'rumor', rumor2: 'rumor', rumorX: 'rumor', race: 'lg', rel: 'lg', scorer: 'lg', cwin: 'lg', cslump: 'lg',
+    // Build 41: فصول القصص الكبرى تذهب للصحف المهتمة بموضوعها (الشباب، المخضرمون، الكرة الذهبية، حكايتك، الدوريات)
+    rise0: 'young', rise1: 'young', rise2: 'young', rise3: 'young', rise4: 'young', vet0: 'veteran', vet1: 'veteran', vet2: 'veteran', vetE: 'veteran',
+    duel0: 'bdc', duel1: 'bdc', duelE: 'bdc', riv0: 'user', riv1: 'user', rivE: 'user', dyn0: 'lg', dyn1: 'lg', dynE: 'lg', fall0: 'lg', fall1: 'lg', fall2: 'lg', fall3: 'lg',
+    me0: 'user', me1: 'user', me2: 'user', me2i: 'user', me3: 'user', me4: 'user', me5: 'user', meS: 'user' };
   function outletsFor(ev, n, key) {
     const w = Press.OUTLETS.map((o, i) => ({ i, w: (o.aff[ev.kind] || o.aff[GRP[ev.kind]] || 1) * (0.4 + H(key + '|o' + i)) }));
     w.sort((a, b) => b.w - a.w);
@@ -324,6 +330,7 @@
   function push(a) {
     const pr = Press.get();
     a.id = ++pr.id; a.s = G.S.season; a.w = G.S.week;
+    if (Press.arc && Press.arc.link) { try { Press.arc.link(a); } catch (e) { /* الربط زينة: لا يوقف الأخبار */ } }
     pr.feed.unshift(a);
     // حدّان منفصلان: أخبار المستخدم (60) وأخبار العالم (90) كي لا يطغى أحدهما على الآخر
     const cap = (isU, max) => { let n = 0; for (let i = 0; i < pr.feed.length; i++) { if (!!pr.feed[i].u === isU && ++n > max) { pr.feed.splice(i, 1); i--; } } };
@@ -343,7 +350,7 @@
     const th = ev.thk ? thread(ev.thk) : 0;
     outs.forEach((oi, idx) => {
       const o = Press.OUTLETS[oi], k2 = key + '|' + idx;
-      const tone = toneFor(ev, o, k2);
+      const tone = (ev.toneFn && ev.toneFn(oi, o, k2)) || toneFor(ev, o, k2);
       let hd = null, body = null;
       const legList = leg[tone] && leg[tone].length ? leg[tone] : null;
       if (PG && PG.has(ev.kind, tone) && (!legList || H(k2 + '|gen') < 0.9)) {
@@ -372,7 +379,11 @@
       recent[hd] = true;
       const lead = pickH(LEADS[o.id][tone] || [''], k2 + '|lead');
       body = (lead ? lead + ' ' : '') + body;
-      made.push(push({ o: oi, k: ev.kind, t: tone, pid: ev.pid || null, u: ev.user ? 1 : 0, h: hd, b: body, big: ev.big ? 1 : 0, by: Math.floor(H(k2 + '|by') * 3), th }));
+      if (ev.post) { try { body = ev.post(body, oi, tone, idx, hd) || body; } catch (e) { /* ذيل القصة اختياري */ } }
+      const art = { o: oi, k: ev.kind, t: tone, pid: ev.pid || null, u: ev.user ? 1 : 0, h: hd, b: body, big: ev.big ? 1 : 0, by: Math.floor(H(k2 + '|by') * 3), th };
+      if (ev.cid) art.cd = ev.cid;
+      if (ev.ar) { art.ar = ev.ar; art.ch = ev.ch || 0; }
+      made.push(push(art));
     });
     if (ev.close && ev.thk) thread(ev.thk, true); // القصة اكتملت: الخيط التالي يبدأ من جديد
     if (pr.rc.length > 96) pr.rc.splice(0, pr.rc.length - 96);
@@ -443,6 +454,7 @@
     n += transfersNews(w);
     n += sagas(w);
     n += userWeekly(w);
+    if (Press.arc && Press.arc.weekly) n += G.safe(() => Press.arc.weekly(w), 'arc') || 0;
     return n;
   };
 
@@ -720,8 +732,10 @@
   // ---------- نهاية موسم المستخدم ----------
   Press.seasonEnd = (row) => {
     const S = G.S, u = P(S.user);
+    let na = 0;
+    if (Press.arc && Press.arc.seasonEnd) na = G.safe(() => Press.arc.seasonEnd(row), 'arc') || 0;
     const s = row.lg, tot = s.g + row.uc.g, ass = s.a + row.uc.a, apps = s.apps + row.uc.apps;
-    if (apps < 5) return 0;
+    if (apps < 5) return na;
     const avg = apps ? ((s.avg * s.apps + row.uc.avg * row.uc.apps) / apps) : 0, k = G.PressGen.cnt(tot, 'هدف واحد', 'هدفين', 'أهداف', 'هدفًا') + ' و' + G.PressGen.cnt(ass, 'صناعة واحدة', 'صناعتين', 'صناعات', 'صناعة') + ' في ' + G.PressGen.cnt(apps, 'مباراة', 'مباراتين', 'مباريات', 'مباراة');
     const ctx = ctxFor(u, { r: avg.toFixed(2), k, c: clubName(row.club), x: G.leagueName(row.lgId) });
     let n = 0;
@@ -731,7 +745,7 @@
     if (def && def.tier === 1 && tab && row.pos > tab.length - def.down) n += write({ kind: 'uRel', val: -1, mag: 4, pid: u.id, user: 1, big: true, ctx }, 3, 'ur').length;
     const good = avg >= 7.2 || tot + ass >= 18, bad = avg < 6.3 && apps >= 15;
     n += write({ kind: 'uSeason', val: good ? 0.8 : bad ? -0.7 : 0, mag: 2, pid: u.id, user: 1, ctx }, 2, 'us').length;
-    return n;
+    return n + na;
   };
 
   // ---------- انتقالات اللاعب المستخدم ----------
@@ -740,6 +754,7 @@
     if (!u) return 0;
     const k = info.kind === 'loan' ? 'إعارة' : info.fee ? U.money(info.fee) : 'لاعب حر';
     const ctx = ctxFor(u, { x: clubName(info.from), k });
+    if (Press.arc && Press.arc.onUserMove) { try { Press.arc.onUserMove(info); } catch (e) { /* القصة تلحق لاحقًا */ } }
     return write({ kind: 'uMove', val: info.byRequest ? -0.6 : info.kind === 'loan' ? 0 : 0.6, mag: 3 + (info.fee >= 15000000 ? 1.5 : 0), pid: u.id, user: 1, big: info.fee >= 15000000, ctx }, 3, 'um').length;
   };
   Press.onUserRequest = (info) => {
@@ -750,6 +765,8 @@
     const u = P(info.p);
     return u ? write({ kind: 'uDeal', val: -0.3, mag: 2, pid: u.id, user: 1, ctx: ctxFor(u, { x: clubName(info.club) }) }, 2, 'ud' + info.club).length : 0;
   };
+
+  Press.onRetire = () => (Press.arc && Press.arc.onRetire ? G.safe(() => Press.arc.onRetire(), 'arc') || 0 : 0); // اعتزال المستخدم: خاتمة «حكايتك»
 
   // ---------- الكرة الذهبية ----------
   Press.onBDMonth = (snap) => {
@@ -767,6 +784,7 @@
     const second = rec.top[1];
     if (second) n += write({ kind: 'bdc', val: -0.8, mag: 3, pid: second.id, ctx: { p: nm(second), c: second.club, y: rec.year } }, 2, 'bs').length;
     n += write({ kind: 'bdc', val: 0, mag: 2, pid: win.id, ctx: { p: nm(win), c: win.club, y: rec.year } }, 1, 'bn').length;
+    if (Press.arc && Press.arc.onBD) n += G.safe(() => Press.arc.onBD(rec), 'arc') || 0;
     return n;
   };
 
@@ -792,6 +810,9 @@
     n += write({ kind: 'tourwin', val: 0, mag: 2, ctx: { nat: nm(I.winner), x: I.name, k: kk } }, 2, 'tn').length;
     return n;
   };
+
+  // أدوات داخلية يستعملها press_arc.js (القصص الكبرى) دون تكرار منطق الكتابة والتجزئة
+  Press.core = { write, ctxFor, rankOf, stSum, H, pickH, wi, sur, clubName, natName, push };
 
   // ---------- الواجهة: استعلام ----------
   Press.list = (f) => {

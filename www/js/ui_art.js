@@ -82,7 +82,11 @@
     injury: ['medic'], uInj: ['medic'], back: ['back'], uBack: ['back'], upset: ['giants'], fest: ['fest'], leader: ['podium'], race: ['podium'], rel: ['down'],
     ucl: ['ucl'], uclwin: ['cup', 'ucl'], tourwin: ['cup', 'wc'], tourup: ['globe'], uTitle: ['cup', 'liga'], bdm: ['gem'], bdc: ['gem'], uMile: ['medal'],
     rumor: ['rumor'], rumor2: ['swap'], rumorX: ['swapX'], trf: ['swap'], trfR: ['deal'], uMove: ['swap'], uDeal: ['deal'], uRel: ['deal'], uReq: ['door'],
-    young: ['sprout'], veteran: ['laurel'], uSeason: ['calendar'], uBench: ['bench'], uPre: ['versus'], uRival: ['rival'], uBig: ['big'], uRed: ['card'], uDebut: ['debut']
+    young: ['sprout'], veteran: ['laurel'], uSeason: ['calendar'], uBench: ['bench'], uPre: ['versus'], uRival: ['rival'], uBig: ['big'], uRed: ['card'], uDebut: ['debut'],
+    // Build 41: فصول القصص الكبرى
+    rise0: ['sprout'], rise1: ['sprout'], rise2: ['swap'], rise3: ['storm'], rise4: ['gem'], duel0: ['gem'], duel1: ['rival'], duelE: ['rival'], riv0: ['versus'], riv1: ['versus'], rivE: ['versus'],
+    dyn0: ['cup'], dyn1: ['cup', 'liga'], dynE: ['down'], fall0: ['thunder'], fall1: ['thunder'], fall2: ['down'], fall3: ['back'], vet0: ['laurel'], vet1: ['laurel'], vet2: ['calendar'], vetE: ['laurel'],
+    me0: ['debut'], me1: ['calendar'], me2: ['swap'], me2i: ['medic'], me3: ['spot'], me4: ['cup'], me5: ['laurel'], meS: ['calendar']
   };
   const EMPTY = { news: 'eNews', mail: 'eMail', trophy: 'eTrophy', trophy2: 'eTrophy', ball: 'eNews', check2: 'eCheck', sun: 'eSun', clipboard: 'eClip', club: 'eClub', book: 'eClip' };
 

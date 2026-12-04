@@ -401,6 +401,7 @@
     }
     S.phase = 'retired';
     S.retiredAt = { season: S.season, age: u.age, forced: !!forced };
+    if (G.Press && G.Press.onRetire) G.safe(() => G.Press.onRetire(), 'press');
     G.Save.save();
     return { ok: true };
   };
