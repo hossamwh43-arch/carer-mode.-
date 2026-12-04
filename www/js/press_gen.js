@@ -51,6 +51,9 @@
     if (typeof c.gp === 'number') d.gpx = cnt(c.gp, 'نقطة واحدة', 'نقطتين', 'نقاط', 'نقطة');
     if (typeof c.k === 'number') d.kg = cnt(c.k, 'هدف', 'هدفين', 'أهداف', 'هدفًا');
     if (typeof c.r === 'number') d.rj = cnt(c.r, 'جولة', 'جولتين', 'جولات', 'جولة');
+    // Build 41 (القصص الكبرى): عدّاد المواسم n ⇒ ns، وعدّاد الألقاب المتتالية k ⇒ kt
+    if (typeof c.n === 'number') d.ns = cnt(c.n, 'موسم', 'موسمين', 'مواسم', 'موسمًا');
+    if (typeof c.k === 'number') d.kt = cnt(c.k, 'لقب واحد', 'لقبين', 'ألقاب', 'لقبًا');
     return d;
   };
   PG.derive = derive;

@@ -28,7 +28,7 @@ const norm = (s) => s.replace(/[0-9٠-٩]+/g, '#').replace(/[A-Za-zÀ-ɏ'’\-\.
 // ============ 1) فحص ساكن لكل جملة في البنوك ============
 {
   const { G } = load(); const PG = G.PressGen;
-  const VARS = new Set('p P c pos nat lg gt gtx at atx ar age agex ovr ap rank nclubs g gg a aa k kw kj km kv kg r rj x y o opp sc rkm rko gp gpx club'.split(' '));
+  const VARS = new Set('p P c pos nat lg gt gtx at atx ar age agex ovr ap rank nclubs g gg a aa k kw kj km kv kg r rj x y o opp sc rkm rko gp gpx club n ns kt tl'.split(' '));
   let bad = [], total = 0, kinds = PG.kinds();
   kinds.forEach((k) => ['p', 'c', 'n'].forEach((t) => {
     const b = PG.banks[k][t]; if (!b) return;
@@ -97,7 +97,7 @@ ok(bigWrong.length === 0, 'uBig: لا مديح على هزيمة');
 
 // ============ 3) الحتمية + «الصحافة لا تؤثّر على المحاكاة» ============
 const sig = (G) => JSON.stringify({ u: (({ ovr, st, club, form }) => ({ ovr, st, club, form }))(G.S.players[G.S.user]), log: G.S.matchLog.map((m) => [m.fixId, m.score, m.g, m.as, m.rating]), tab: Object.keys(G.S.league ? G.S.league.table : {}).map((k) => G.S.league.table[k].pts).join(','), top: G.World.scorers(G.World.viewLg(), 5).map((p) => p.id + ':' + p.st.lg[1]), money: G.S.money, rnd: G.U.rnd(1000) });
-const run1 = (stub) => { const { G } = load(); NEWG(G, 21); if (stub) { ['weekly', 'afterMatch', 'seasonEnd', 'onUserMove', 'onUserRequest', 'onUserDeal', 'onBDMonth', 'onBD', 'onTournament'].forEach((f) => { G.Press[f] = () => 0; }); } const all = G.S.press || stub ? runSeasons(G, 1, 0) : runSeasons(G, 1, 0); return { sig: sig(G), feed: (G.S.press ? G.S.press.feed : []).map((a) => a.h + '|' + a.b + '|' + a.o + a.t + a.by + (a.th || '')) }; };
+const run1 = (stub) => { const { G } = load(); NEWG(G, 21); if (stub) { ['weekly', 'afterMatch', 'seasonEnd', 'onUserMove', 'onUserRequest', 'onUserDeal', 'onBDMonth', 'onBD', 'onTournament', 'onRetire'].forEach((f) => { G.Press[f] = () => 0; }); } const all = G.S.press || stub ? runSeasons(G, 1, 0) : runSeasons(G, 1, 0); return { sig: sig(G), feed: (G.S.press ? G.S.press.feed : []).map((a) => a.h + '|' + a.b + '|' + a.o + a.t + a.by + (a.th || '')) }; };
 const R1 = run1(false), R2 = run1(false), R3 = run1(true);
 ok(R1.feed.length > 100 && JSON.stringify(R1.feed) === JSON.stringify(R2.feed), 'الحتمية: نفس البذرة ⇒ نفس الأخبار حرفيًا (' + R1.feed.length + ' خبرًا)');
 ok(R1.sig === R3.sig, 'الصحافة لا تغيّر المحاكاة: حالة اللاعب والدوري والهدّافون والمال وعدّاد العشوائية متطابقة مع/بدون الصحافة');

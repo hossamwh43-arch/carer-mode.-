@@ -18,7 +18,12 @@
     // Build 39
     brk: 'ball', back: 'plus', trf: 'swap', trfR: 'swap', rumor2: 'swap', rumorX: 'swap', race: 'crown2', scorer: 'target', rel: 'arrowdown', cwin: 'flame', cslump: 'arrowdown',
     uPre: 'pitch', uDebut: 'whistle', uFirst: 'ball', uMile: 'gem', uRun: 'flame', uDry: 'hourglass', uBench: 'bench', uBack: 'plus', uInj: 'plus', uMotm: 'star', uBig: 'bolt', uRival: 'users',
-    uMove: 'swap', uReq: 'door', uDeal: 'handshake' };
+    uMove: 'swap', uReq: 'door', uDeal: 'handshake',
+    // Build 41: فصول القصص الكبرى
+    rise0: 'sprout', rise1: 'sprout', rise2: 'swap', rise3: 'arrowdown', rise4: 'gem', duel0: 'crown2', duel1: 'crown2', duelE: 'crown2', riv0: 'users', riv1: 'users', rivE: 'users',
+    dyn0: 'trophy', dyn1: 'trophy', dynE: 'arrowdown', fall0: 'warn', fall1: 'warn', fall2: 'arrowdown', fall3: 'flame', vet0: 'old', vet1: 'old', vet2: 'hourglass', vetE: 'old',
+    me0: 'book', me1: 'book', me2: 'swap', me2i: 'plus', me3: 'star', me4: 'trophy', me5: 'book', meS: 'calendar' };
+  const ARCK = {}; Object.keys(KIND_IC).forEach((k) => { if (/^(rise|duel|riv|dyn|fall|vet|me)(\d|E|S|2i)/.test(k)) ARCK[k] = 1; });
   const TONE_CLS = { p: 'nt-p', c: 'nt-c', n: 'nt-n' };
   const TONE_PILL = { p: 'g', c: 'r', n: 'b' };
   const art = (a) => UI.ico(KIND_IC[a.k] || 'news');
@@ -30,6 +35,7 @@
 
   // ---------- السكك: كل خبر يذهب إلى أول سكة تناسبه ----------
   const RAILS = [
+    ['ar', 'فصول القصص الكبرى', 'book', (a) => a.ch > 0 || !!ARCK[a.k]],
     ['u', 'عنك', 'user', (a) => !!a.u],
     ['lg', 'الدوريات والقارة', 'ucl', (a) => ['upset', 'fest', 'leader', 'crisis', 'ucl', 'uclwin', 'race', 'rel', 'cwin', 'cslump', 'scorer'].indexOf(a.k) >= 0],
     ['mk', 'ميركاتو وشائعات', 'swap', (a) => ['rumor', 'rumor2', 'rumorX', 'trf', 'trfR'].indexOf(a.k) >= 0],
@@ -101,9 +107,10 @@
     }
     // الصفحة الأولى
     const lead = leadOf(list);
-    h += leadCard(lead, lead.id > base) + ticker(list.filter((a) => a !== lead));
+    h += leadCard(lead, lead.id > base) + ticker(list.filter((a) => a !== lead)) + (UI.arcRail ? UI.arcRail() : '');
     const used = { [lead.id]: 1 };
     RAILS.forEach((r) => {
+      if (r[0] === 'ar' && UI.arcRail) return; // شريط «القصص الكبرى» يغني عن سكة الفصول في الصفحة الأولى (تبقى السكة في «عرض الكل» عبر أرشيف القصص)
       const items = list.filter((a) => !used[a.id] && r[3](a));
       if (!items.length) return;
       const shown = items.slice(0, 9); shown.forEach((a) => { used[a.id] = 1; });
@@ -129,7 +136,7 @@
     if (!a) return false;
     const o = G.Press.OUTLETS[a.o], P = a.pid ? G.S.players[a.pid] : null;
     UI.sheet('<div class="nws-sh ' + TONE_CLS[a.t] + '"><div class="nws-sh-art">' + (scene(a, 'h') || art(a)) + '</div><div class="nws-sh-meta"><span class="pill ' + TONE_PILL[a.t] + '">' + G.Press.TONE_AR[a.t] + '</span>' + (a.u ? '<span class="pill y">عنك</span>' : '') +
-      '<span class="mut sm">' + esc(o.n) + ' · ' + wk(a) + '</span></div><h3 class="nws-sh-h">' + esc(a.h) + '</h3>' + byline(a, o) + '<p class="nws-sh-b">' + esc(a.b) + '</p>' + thread(a) +
+      '<span class="mut sm">' + esc(o.n) + ' · ' + wk(a) + '</span></div><h3 class="nws-sh-h">' + esc(a.h) + '</h3>' + byline(a, o) + '<p class="nws-sh-b">' + esc(a.b) + '</p>' + (UI.arcBits ? UI.arcBits(a) : '') + thread(a) +
       (P ? '<div class="nws-sh-p">' + UI.badge(P.club, 28) + '<div><b>' + esc(P.n) + '</b><small>' + esc(UI.cname(P.club)) + ' · ' + G.POS_AR[P.pos] + ' · ' + P.age + ' سنة</small></div><span class="ovr-mini">' + P.ovr + '</span></div>' : '') +
       '<p class="sm mut">النص مُحاكاة والصحيفة خيالية.</p><button class="btn pri" data-a="closeSheet">إغلاق</button></div>');
     return false;

@@ -35,7 +35,8 @@ with sync_playwright() as p:
     check(float(ev(page, 'G.VERSION')) >= 4.12 and ev(page, 'G.BUILD').startswith('Build'), 'النسخة الجديدة: %s / %s (≥ 4.12)' % (ev(page, 'G.VERSION'), ev(page, 'G.BUILD')))
     feed_new = ev(page, "G.Press.get().feed.map(a=>a.h)")
     check(feed_new == feed_old, 'كل الأخبار القديمة محفوظة بنصوصها كما هي (%d)' % len(feed_new))
-    check(ev(page, "JSON.stringify(G.S.press)") == press_old, 'حالة الصحافة (S.press) مطابقة حرفيًا لما حُفظ في Build 39 (الفن لا يلمسها)')
+    # Build 41 يضيف الحقل arc كسولًا (قصص كبرى) فنقارن كل ما عداه: الفن لا يلمس S.press
+    check(ev(page, "(()=>{const p=Object.assign({},G.S.press); delete p.arc; return JSON.stringify(p)})()") == press_old, 'حالة الصحافة (S.press) مطابقة حرفيًا لما حُفظ في Build 39 (الفن لا يلمسها؛ الحقل arc اللاحق مستثنى)')
     check(ev(page, 'typeof G.UI.art') == 'object', 'مكتبة المشاهد محمّلة في النسخة الجديدة')
     check(ev(page, "G.Press.unread()") == unread_old, 'عدّاد غير المقروء كما كان: %d' % unread_old)
     # غرفة الأخبار تفتح القديم بلا خطأ
