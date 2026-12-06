@@ -150,7 +150,7 @@
   UI.screens.home = () => {
     const S = S_(), u = me();
     if (UI.autoTour) UI.autoTour();
-    const press = UI.pressCard ? UI.pressCard() : '';
+    const press = (UI.pressCard ? UI.pressCard() : '') + (UI.storyCard ? UI.storyCard() : '');
     let h = '';
     if (UI.noStorage) h += '<div class="notice bad">⚠️ التخزين المحلي غير متاح في هذا المتصفح (ربما وضع التصفح الخاص): لن يُحفظ تقدّمك بعد الإغلاق. استخدم «تصدير الحفظ» من الإعدادات.</div>';
     h += heroHome(u);

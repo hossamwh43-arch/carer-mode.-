@@ -12,7 +12,7 @@
     me: { ar: 'مسيرتي', ico: 'user', def: 'profile', items: [['profile', 'ملفي'], ['career', 'السجل'], ['trophies', 'البطولات'], ['market', 'الانتقالات'], ['money', 'أموالي'], ['stats', 'الإنجازات'], ['bd', 'الجوائز']] },
     matches: { ar: 'المباريات', ico: 'pitch', def: 'matches', items: [['matches', 'المركز'], ['league', 'الدوري'], ['cup', 'الكأس'], ['ucl', 'الأبطال'], ['intl', 'المنتخبات']] },
     club: { ar: 'النادي', ico: 'club', def: 'club', items: [['club', 'النادي'], ['squad', 'التشكيلة'], ['train', 'التدريب'], ['facilities', 'الإدارة'], ['mgrs', 'المدربون']] },
-    more: { ar: 'المزيد', ico: 'grid', def: 'more', items: [['more', 'المزيد'], ['press', 'الأخبار'], ['inbox', 'صندوقي'], ['worldrank', 'التصنيفات'], ['stars', 'النجوم'], ['settings', 'الإعدادات']] }
+    more: { ar: 'المزيد', ico: 'grid', def: 'more', items: [['more', 'المزيد'], ['press', 'الأخبار'], ['inbox', 'صندوقي'], ['story', 'حكايتي'], ['worldrank', 'التصنيفات'], ['stars', 'النجوم'], ['settings', 'الإعدادات']] }
   };
   UI.GROUP_ORDER = ['home', 'me', 'matches', 'club', 'more'];
   const R2G = { match: 'matches', simreport: 'home' };
@@ -21,7 +21,7 @@
   // كل مسار داخل مجموعة لا يعرض زر الرجوع (التنقل الجانبي بالشريط العلوي)؛ الباقي (المباراة، تقرير المحاكاة) يعرضه
   UI.MAIN = Object.keys(R2G).filter((r) => r !== 'match' && r !== 'simreport');
   // بعد الاعتزال: مسارات السجل فقط
-  UI.RETIRED_OK = ['career', 'stats', 'settings', 'profile', 'more', 'trophies', 'money'];
+  UI.RETIRED_OK = ['career', 'stats', 'settings', 'profile', 'more', 'trophies', 'money', 'story'];
   UI.lastIn = {};
 
   UI.titles.profile = 'ملف اللاعب';
@@ -46,7 +46,7 @@
     matches: ['pitch', 'مباراتك القادمة والجدول'], league: ['podium', 'الترتيب والهدافون'], cup: ['shield', 'القرعة والنتائج والأبطال'],
     ucl: ['ucl', 'مرحلة الدوري والإقصائيات'], intl: ['globe', 'كأس العالم وآسيا'],
     club: ['club', 'ناديك وأجواؤه'], squad: ['shirt', 'التشكيلة واللاعبون'], train: ['dumbbell', 'التدريب والسمات والمدرب'], facilities: ['gem', 'المالية والمنشآت'],
-    money: ['gem', 'الرصيد والإنفاق والاستثمار'], more: ['grid', 'كل الأقسام'], press: ['mic', 'الصفحة الأولى وشعبيتك'], inbox: ['mail', 'قراراتك وعروضك ورسائلك'],
+    money: ['gem', 'الرصيد والإنفاق والاستثمار'], more: ['grid', 'كل الأقسام'], press: ['mic', 'الصفحة الأولى وشعبيتك'], inbox: ['mail', 'قراراتك وعروضك ورسائلك'], story: ['book', 'حكايتك: قراراتك ونهاياتها'],
     worldrank: ['medal', 'الأندية والمنتخبات وأرشيف سنوي'], stars: ['star', 'نجوم العالم وقدراتهم المميزة'], mgrs: ['clipboard', 'مدربو الأندية وأسلوب تعاقداتهم'], settings: ['gear', 'الصوت والحفظ والصعوبة']
   };
   // أقسام المجموعة الحالية (يُرجع [] إن كانت الصفحة خارج المجموعات أو المجموعة قسمًا واحدًا)
@@ -114,8 +114,9 @@
   };
   UI.tabsMemo = () => { const t = document.querySelector('#app .sw .tabs'); return t ? { key: t.parentNode.getAttribute('data-key'), left: t.scrollLeft } : null; };
   UI.tabsFx = (old, entering) => {
-    const sw = document.querySelector('#app .sw'); if (!sw) return;
-    const t = sw.querySelector('.tabs'), on = t.querySelector('.tab.on');
+    const sw = document.querySelector('#app nav.sw'); if (!sw) return; // Build 42: كان '.sw' يطابق أيضًا خانة الأسبوع في صفوف تقرير المحاكاة فيُلقي خطأ كونسول
+    const t = sw.querySelector('.tabs'); if (!t) return;
+    const on = t.querySelector('.tab.on');
     G.safe(() => peekFit(t), 'peekFit');
     if (old && old.key === sw.getAttribute('data-key')) t.scrollLeft = old.left; // نفس الشريط: نُبقي موضع التمرير ثم نحرّك بنعومة
     if (on) {
@@ -200,11 +201,13 @@
 
   // ---------- المزيد ----------
   // Build 38: لون فئة لكل بلاطة (تمييز بصري بدل لون واحد للجميع): أزرق=مسابقات، ذهبي=إنجازات ومال، أخضر=نادٍ وتدريب، بنفسجي=سجلات وإعدادات؛ والباقي بلون النادي
-  const TONE = { league: 'blue', intl: 'blue', cup: 'blue', stats: 'blue', ucl: 'blue', bd: 'gold', trophies: 'gold', worldrank: 'gold', stars: 'gold', money: 'gold', facilities: 'green', mgrs: 'green', train: 'green', career: 'violet', simreport: 'violet', settings: 'violet', '': 'violet' };
+  const TONE = { league: 'blue', intl: 'blue', cup: 'blue', stats: 'blue', ucl: 'blue', bd: 'gold', trophies: 'gold', worldrank: 'gold', stars: 'gold', money: 'gold', facilities: 'green', mgrs: 'green', train: 'green', career: 'violet', story: 'violet', simreport: 'violet', settings: 'violet', '': 'violet' };
   function tile(route, ico, title, sub, badge, act) {
     return '<button class="tile"' + (TONE[route || ''] ? ' data-tone="' + TONE[route || ''] + '"' : '') + ' data-a="' + (act || 'go') + '"' + (route ? ' data-v="' + route + '"' : '') + '><span class="tl-ic">' + UI.ico(ico) + '</span><span class="tl-t"><b>' + title + '</b><small>' + sub + '</small></span>' + (badge ? '<i class="tl-n">' + badge + '</i>' : '') + '</button>';
   }
   UI.tile = tile;
+  function storySub() { const st = G.S.story; if (st && st.end) return 'اكتملت: ' + (G.Story.ending(st.end.id) || {}).ar; if (st && st.pend) return 'مفترق ينتظر قرارك'; return 'أهلك وصديقك ونهايات مسيرتك'; }
+  function storyBadge() { const st = G.S.story; return st && st.pend ? '!' : ''; }
   UI.screens.more = () => {
     const S = G.S, retired = S.phase === 'retired', unread = G.Inbox ? G.Inbox.unread() : 0;
     let pr = null; try { pr = G.Media && G.Media.pending(); } catch (e) { /* لا شيء */ }
@@ -212,12 +215,14 @@
     if (!retired) {
       tiles.push(tile('inbox', 'mail', 'صندوقي', unread ? unread + ' جديدة' : 'قراراتك وعروضك ورسائلك', unread));
       tiles.push(tile('press', 'mic', 'غرفة الأخبار', pr ? 'مؤتمر صحفي ينتظرك' : 'الصفحة الأولى وشعبيتك', pr ? '!' : ''));
+      tiles.push(tile('story', 'book', 'حكايتي', storySub(), storyBadge()));
       tiles.push(tile('intl', 'globe', 'المنتخبات', S.intl ? esc(S.intl.name) : 'كأس العالم وآسيا'));
       tiles.push(tile('league', 'podium', 'المسابقات', 'الدوري ودوري الأبطال'));
       tiles.push(tile('cup', 'shield', 'الكأس والسوبر', 'القرعة والنتائج والأبطال'));
       tiles.push(tile('bd', 'crown', 'الكرة الذهبية', 'ترتيب المرشحين'));
     }
     if (!retired) tiles.push(tile('facilities', 'club', 'إدارة النادي', 'المالية والمنشآت والرواتب'));
+    if (retired) tiles.push(tile('story', 'book', 'حكايتي', storySub(), storyBadge()));
     tiles.push(tile('money', 'gem', 'أموالي', 'الرصيد والإنفاق والاستثمار'));
     tiles.push(tile('worldrank', 'medal', 'تصنيفات العالم', 'الأندية والمنتخبات وأرشيف سنوي'));
     if (!retired) tiles.push(tile('stars', 'star', 'نجوم العالم', 'قدراتهم المميزة ومنافسوك'));

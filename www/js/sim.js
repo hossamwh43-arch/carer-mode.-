@@ -29,7 +29,7 @@
   Sim.STOP_AR = {
     end: 'انتهى الموسم', limit: 'اكتملت المدة المطلوبة', started: 'بدأ الموسم', offers: 'وصلك عرض انتقال جديد',
     window: 'فُتحت نافذة الانتقالات', injury: 'أُصبتَ إصابة تُغيّبك عن عدة مباريات', dp: 'تراكمت لديك نقاط تطوير غير مصروفة',
-    role: 'تغيّر دورك مع الفريق', press: 'مؤتمر صحفي ينتظرك', key: 'مباراة إقصائية كبيرة قادمة — العبها بنفسك أو حاكِها', cancel: 'أوقفتَ المحاكاة',
+    role: 'تغيّر دورك مع الفريق', press: 'مؤتمر صحفي ينتظرك', story: 'مفترق جديد في حكايتك', key: 'مباراة إقصائية كبيرة قادمة — العبها بنفسك أو حاكِها', cancel: 'أوقفتَ المحاكاة',
     error: 'حدث خطأ أثناء المحاكاة', blocked: 'تعذّرت المتابعة'
   };
 
@@ -202,7 +202,8 @@
     const before = {
       head: S.matchLog.length ? S.matchLog[0].fixId : null, offers: ids(S.offers), role: u.role, dp: u.dp, win: !!(S.window && S.window.open),
       lvl: u.lvl, uclKey: (uclStatus() || {}).key || null, cupKey: (cupStatus() || {}).key || null, tl: (u.tlog || []).length, w: S.week, susp: u.susp,
-      hid: G.Media ? G.Media.headId() : 0, pid: S.media && S.media.press ? S.media.press.id : 0
+      hid: G.Media ? G.Media.headId() : 0, pid: S.media && S.media.press ? S.media.press.id : 0,
+      story: S.story && S.story.pend ? S.story.pend.id : null
     };
     // حماية اللياقة: تخفيض مؤقت لشدة تدريب هذا الأسبوع فقط
     const t = S.training || (S.training = { focus: 'balanced', intensity: 'normal' });
@@ -270,6 +271,8 @@
       }
       return stopRun(run, S.phase === 'end' ? 'end' : 'blocked');
     }
+    // Build 42: مفترق جديد في الحكاية يوقف المحاكاة دائمًا (قرارك لا يُتخذ بدلًا منك)
+    if (S.story && S.story.pend && S.story.pend.id !== before.story && !G.Story.node(S.story.pend.id).final) return stopRun(run, 'story', 'مفترق جديد في حكايتك: ' + G.Story.node(S.story.pend.id).ttl);
     const R = run.rules;
     if (R.offers && newOffers.length) return stopRun(run, 'offers', newOffers.length === 1 ? 'وصلك عرض جديد من ' + cname(newOffers[0].club) : 'وصلتك ' + newOffers.length + ' عروض جديدة');
     if (R.window && !before.win && winNow) return stopRun(run, 'window');

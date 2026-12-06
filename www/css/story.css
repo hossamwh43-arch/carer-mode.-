@@ -1,0 +1,75 @@
+/* story.css — «الحكاية» (Build 42): بطاقة الرئيسية، شاشة حكايتي، ورقة المفترق والنتيجة والخاتمة. أحجام الخط من سلّم --t-* فقط. */
+/* بطاقة الرئيسية / السجل */
+.stc { position: relative; overflow: hidden; border-color: rgb(255 197 61 / .4); background: linear-gradient(170deg, rgb(255 197 61 / .1), rgb(255 255 255 / .02) 60%), var(--card); }
+.stc .art-s { height: 72px; margin: calc(var(--pad, 14px) * -1) calc(var(--pad, 14px) * -1) 10px; }
+.stc-top { position: relative; display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: var(--t-xs); font-weight: 800; }
+.stc-top small { font-size: var(--t-xs); min-width: 0; overflow-wrap: anywhere; }
+.stc-ic { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--cut-xs); background: rgb(255 197 61 / .16); color: var(--gold); }
+.stc-ic .ic { width: 16px; height: 16px; }
+.stc-t { position: relative; display: block; margin: 6px 0 2px; font-size: var(--t-lg); line-height: 1.5; font-weight: 900; overflow-wrap: anywhere; }
+.stc-p { position: relative; margin: 0 0 10px; font-size: var(--t-sm); line-height: 1.8; color: #cfd9f5; overflow-wrap: anywhere; }
+.stc-q { position: relative; margin: 8px 0 8px; padding-inline-start: 10px; border-inline-start: 3px solid rgb(255 197 61 / .6); font-size: var(--t-sm); line-height: 1.85; color: #dbe4ff; overflow-wrap: anywhere; }
+.stc-f { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stc-f .btn { flex: 1 1 140px; min-height: 44px; margin: 0; }
+.stc-f small { flex: 1 1 100%; font-size: var(--t-xs); }
+.stc-f .chip { min-height: 44px; padding: 4px 14px; font-size: var(--t-sm); }
+.stc.stc-i { border-color: var(--line); background: var(--card); }
+.stc.stc-i .stc-top { color: var(--mut); } .stc.stc-i .stc-ic { background: rgb(255 255 255 / .07); color: var(--mut); }
+
+/* ورقة المفترق والنتيجة والخاتمة */
+.stq { text-align: start; }
+.stq .art-h { margin: 0 0 12px; }
+.stq-act { display: block; margin: 0 0 4px; color: var(--gold); font-weight: 800; font-size: var(--t-xs); }
+.stq h3 { margin: 0 0 8px; font-size: var(--t-xl); line-height: 1.45; overflow-wrap: anywhere; }
+.stq h3 .ic { width: 20px; height: 20px; vertical-align: -3px; color: var(--gold); }
+.stq-t { margin: 0 0 12px; font-size: var(--t-base); line-height: 2; color: #e3e9ff; overflow-wrap: anywhere; }
+.stq-o { min-height: 56px; }
+.stq-o .pt { font-size: var(--t-base); }
+.stq-fx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.stq-fx em { font-style: normal; padding: 2px 8px; border-radius: 999px; font-size: var(--t-xs); color: var(--mut); border: var(--hair) solid var(--line); background: rgb(255 255 255 / .04); }
+.stq-fx em.dn { color: #ffb0ba; border-color: rgb(255 84 104 / .45); } .stq-fx em.up { color: #8ff2c9; border-color: rgb(53 230 160 / .45); }
+.stq-n { margin: 10px 0; line-height: 1.8; }
+.stq .btn { margin-top: 8px; min-height: 44px; }
+.stq-pick { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-m); background: rgb(255 197 61 / .1); border: var(--hair) solid rgb(255 197 61 / .35); }
+.stq-pick small { display: block; color: var(--gold); font-size: var(--t-xs); font-weight: 800; } .stq-pick b { display: block; font-size: var(--t-base); line-height: 1.6; overflow-wrap: anywhere; }
+.stq-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.stq-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: var(--t-xs); font-weight: 700; border: var(--hair) solid var(--line); }
+.stq-chip.up { color: #8ff2c9; border-color: rgb(53 230 160 / .5); background: rgb(53 230 160 / .1); } .stq-chip.dn { color: #ffb0ba; border-color: rgb(255 84 104 / .5); background: rgb(255 84 104 / .1); }
+.stq-body { margin: 0 0 10px; font-size: var(--t-base); line-height: 2; color: #eef2ff; overflow-wrap: anywhere; }
+.stq-ln { margin: 0 0 8px; padding-inline-start: 10px; border-inline-start: 3px solid rgb(255 197 61 / .5); font-size: var(--t-sm); line-height: 1.9; color: #cfd9f5; overflow-wrap: anywhere; }
+.stq-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.stq-end h3 { font-size: var(--t-2xl); }
+
+/* شاشة حكايتي */
+.stx-hero small { display: block; color: var(--gold); font-weight: 800; font-size: var(--t-xs); }
+.stx-hero h2 { margin: 4px 0 6px; font-size: var(--t-xl); font-family: var(--f-d); }
+.stx-hero p { margin: 8px 0 0; line-height: 1.8; }
+.stx-acts { display: flex; gap: 4px; margin: 10px 0 8px; padding: 0; list-style: none; }
+.stx-acts li { flex: 1 1 0; min-width: 0; text-align: center; font-size: var(--t-xs); color: var(--mut); }
+.stx-acts li i { display: block; width: 12px; height: 12px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid var(--line); }
+.stx-acts li.done i { background: var(--acc); border-color: var(--acc); } .stx-acts li.on { color: var(--gold); font-weight: 800; } .stx-acts li.on i { background: var(--gold); border-color: var(--gold); }
+.stx-bar { height: 6px; border-radius: 999px; background: rgb(255 255 255 / .08); overflow: hidden; } .stx-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--gold)); }
+.stx-h { margin: 14px 2px 8px; font-size: var(--t-base); }
+.stx-t { display: grid; grid-template-columns: 64px 1fr 28px; align-items: center; gap: 10px; margin: 6px 0; font-size: var(--t-sm); }
+.stx-tb { height: 8px; border-radius: 999px; background: rgb(255 255 255 / .08); overflow: hidden; } .stx-tb i { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+.stx-t b { text-align: end; font-size: var(--t-sm); }
+.stx-empty h3 { margin: 0 0 6px; font-size: var(--t-lg); } .stx-empty p { margin: 0; line-height: 1.8; }
+.stx-tl { position: relative; margin: 4px 0 12px; padding-inline-start: 18px; border-inline-start: 2px solid rgb(255 197 61 / .35); }
+.stx-e { position: relative; padding: 0 0 14px; } .stx-e:last-child { padding-bottom: 2px; }
+.stx-e > i { position: absolute; inset-inline-start: -26px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg, #0b1020); border: 3px solid var(--gold); }
+.stx-e.i > i { width: 10px; height: 10px; inset-inline-start: -24px; top: 7px; border-width: 2px; border-color: var(--mut); } .stx-e.x > i { border-color: var(--mut); }
+.stx-e small { display: block; color: var(--mut); font-size: var(--t-xs); margin-bottom: 2px; }
+.stx-e b { display: block; font-size: var(--t-sm); line-height: 1.6; overflow-wrap: anywhere; }
+.stx-e p { margin: 3px 0 0; font-size: var(--t-sm); line-height: 1.8; color: #cfd9f5; overflow-wrap: anywhere; }
+.stx-e.i p { color: #aebbe0; }
+.stx-cast { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 10px; }
+.stx-c { display: flex; align-items: center; gap: 12px; margin: 0; }
+.stx-ci { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--cut-s); background: rgb(255 197 61 / .14); color: var(--gold); } .stx-ci .ic { width: 22px; height: 22px; }
+.stx-c small { display: block; color: var(--mut); font-size: var(--t-xs); } .stx-c b { display: block; font-size: var(--t-base); line-height: 1.5; overflow-wrap: anywhere; } .stx-c em { display: block; font-style: normal; font-size: var(--t-sm); color: #cfd9f5; }
+.stx-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.stx-n { display: flex; flex-direction: column; gap: 4px; min-height: 120px; padding: 12px; border-radius: var(--r-m); border: var(--hair) solid var(--line); background: var(--card); opacity: .78; }
+.stx-n .stx-ni { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--cut-xs); background: rgb(255 255 255 / .06); color: var(--mut); } .stx-n .stx-ni .ic { width: 18px; height: 18px; }
+.stx-n b { font-size: var(--t-sm); line-height: 1.5; overflow-wrap: anywhere; } .stx-n small { font-size: var(--t-xs); color: var(--mut); line-height: 1.6; overflow-wrap: anywhere; }
+.stx-n.on { opacity: 1; border-color: rgb(255 197 61 / .45); background: linear-gradient(170deg, rgb(255 197 61 / .12), rgb(255 255 255 / .02) 60%), var(--card); } .stx-n.on .stx-ni { background: rgb(255 197 61 / .18); color: var(--gold); }
+.stx-n.cur { border-color: var(--gold); box-shadow: 0 0 0 1px rgb(255 197 61 / .5) inset; }
+@media (min-width: 560px) { .stx-cast { grid-template-columns: 1fr 1fr; } .stx-ends { grid-template-columns: repeat(3, 1fr); } }

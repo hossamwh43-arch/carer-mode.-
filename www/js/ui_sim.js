@@ -6,7 +6,7 @@
   UI.titles.simreport = 'تقرير المحاكاة';
   const COMP = { LL: ['الدوري', '🏆'], UCL: ['الأبطال', '⭐'], CUP: ['الكأس', '🏆'], SUP: ['السوبر', '🛡️'], NT: ['المنتخب', '🌍'] };
   const STOP_CLS = { end: 'ok', limit: 'ok', started: 'ok', cancel: '', error: 'bad', blocked: 'bad' };
-  const STOP_ICON = { end: '🏁', limit: '✅', started: '▶️', offers: '🔁', window: '🏟️', injury: '🩹', dp: '💪', role: '📋', press: '🎤', key: '⭐', cancel: '⏹', error: '⚠️', blocked: '⛔' };
+  const STOP_ICON = { end: '🏁', limit: '✅', started: '▶️', offers: '🔁', window: '🏟️', injury: '🩹', dp: '💪', role: '📋', press: '🎤', story: '📖', key: '⭐', cancel: '⏹', error: '⚠️', blocked: '⛔' };
   const EV_ICON = { inj: '🩹', red: '🟥', susp: '🟨', goal: '⚽', offer: '🔁', window: '🏟️', lvl: '💪', ucl: '⭐', cup: '🏆', role: '📋', award: '🏆', summer: '☀️', press: '🎤', media: '📣' };
 
   // ---------- بطاقة الرئيسية ----------
@@ -211,6 +211,7 @@
       if (r === 'injury') h += '<button class="btn gold" data-a="go" data-v="train">💪 راجع التدريب (راحة/شدة)</button>';
       if (r === 'key') h += '<button class="btn gold" data-a="go" data-v="home">🎮 اذهب إلى المباراة</button>';
       if (r === 'press') h += '<button class="btn gold" data-a="go" data-v="home">🎤 اذهب إلى المؤتمر الصحفي</button>';
+      if (r === 'story') h += '<button class="btn gold" data-a="storyOpen">' + UI.ico('book') + ' افتح مفترق حكايتك</button>';
       if (r === 'error') h += '<div class="notice bad">أُعيدت اللعبة إلى آخر نقطة سليمة ولم يضِع تقدّمك. يمكنك متابعة المحاكاة أو اللعب يدويًا.</div>';
       h += '<button class="btn pri" data-a="simOpen">⚡ متابعة المحاكاة</button>';
     } else if (cur && S.phase === 'end') h += '<button class="btn gold" data-a="go" data-v="home">🏁 ملخص الموسم</button>';

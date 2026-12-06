@@ -305,7 +305,7 @@ label.f { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--mut)
 .setrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: var(--hair) dashed rgb(140 170 255 / .14); } .setrow:last-of-type { border-bottom: 0; }
 .setrow small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
 .tgl { position: relative; width: 56px; height: 32px; border-radius: var(--cut-s); background: rgb(255 255 255 / .08); border: var(--hair) solid var(--line2); flex: none; transition: background .15s; }
-.tgl::before { content: ""; position: absolute; inset: -6px -4px; }
+.tgl::before { content: ""; position: absolute; inset: -7px -4px; }
 .tgl::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: var(--cut-xs); background: var(--mut); transition: inset-inline-start .15s, background .15s; }
 .tgl.on { background: rgb(var(--cc-rgb) / .3); border-color: rgb(var(--cc-rgb) / .8); } .tgl.on::after { inset-inline-start: 27px; background: rgb(var(--cc-rgb)); box-shadow: 0 0 12px rgb(var(--cc-rgb) / .7); }
 

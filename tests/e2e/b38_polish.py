@@ -6,9 +6,10 @@ import re
 from common import *
 
 ROUTES = ['home', 'profile', 'squad', 'matches', 'league', 'club', 'facilities', 'market', 'inbox', 'career', 'stats', 'trophies', 'bd',
-          'worldrank', 'stars', 'mgrs', 'train', 'press', 'money', 'ucl', 'more', 'settings']
+          'worldrank', 'stars', 'mgrs', 'train', 'press', 'money', 'ucl', 'more', 'settings', 'story']
+# Build 42: يُمرَّر كل عنصر من #app إلى منتصف الشاشة قبل القياس، لأن شريط التنقل الثابت يحجب عند تمرير 0 الجزء السفلي من آخر صف بلاطات (قياس مشروع للمس الفعلي لا لموضع التمرير الأول)
 HIT_JS = r"""(()=>{ const out=[]; const els=[...document.querySelectorAll('#app [data-a],#app button,.bottomnav button,.topbar button')]; const seen=new Set();
- els.forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return; if(getComputedStyle(e).visibility==='hidden') return;
+ els.forEach(e=>{ if(e.closest('#app')&&!e.closest('.bottomnav,.topbar')&&getComputedStyle(e).position!=='fixed') e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return; if(getComputedStyle(e).visibility==='hidden') return;
    const cx=r.left+r.width/2, cy=r.top+r.height/2; if(cy<60||cy>innerHeight-70||cx<0||cx>innerWidth) return;
    const hit=(x,y)=>{const t=document.elementFromPoint(x,y); return t&&(t===e||e.contains(t))}; if(!hit(cx,cy)) return;
    let up=0,dn=0; while(up<30&&hit(cx,cy-up-1)) up++; while(dn<30&&hit(cx,cy+dn+1)) dn++;

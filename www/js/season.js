@@ -265,6 +265,7 @@
     if (G.Money) G.safe(() => G.Money.week(), 'money');
     if (G.BD) G.safe(() => G.BD.weekly(S.week - 1), 'bd');
     if (G.Press) G.safe(() => G.Press.weekly(S.week - 1), 'press');
+    if (G.Story) G.safe(() => G.Story.weekly(), 'story');
     if (S.week > LAST_WEEK) { Season.endSeason(); }
     else G.Coach.decide();
     G.Save.save();
@@ -402,6 +403,7 @@
     S.phase = 'retired';
     S.retiredAt = { season: S.season, age: u.age, forced: !!forced };
     if (G.Press && G.Press.onRetire) G.safe(() => G.Press.onRetire(), 'press');
+    if (G.Story && G.Story.onRetire) G.safe(() => G.Story.onRetire(), 'story');
     G.Save.save();
     return { ok: true };
   };
