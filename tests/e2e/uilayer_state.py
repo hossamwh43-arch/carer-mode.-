@@ -34,7 +34,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     so, ko, ro, rawo = run(b, 'old'); sn, kn, rn, rawn = run(b, 'new')
     b.close()
-check(ko == kn, 'مفاتيح حالة اللعبة الجذرية متطابقة (بنية الحفظ لم تتغيّر)')
+kod, knd = set(json.loads(ko)), set(json.loads(kn))
+check(kod == knd - {'story'} and 'story' in knd - kod, 'مفاتيح حالة اللعبة الجذرية متطابقة عدا الجديد story (تُنشأ كسولًا)')
 check(ro == rn, 'حالة المولّد العشوائي متطابقة بعد %d أسبوعًا (%s / %s)' % (WEEKS, ro, rn))
 def diff(a, c, path='', out=None):
     out = out if out is not None else []
@@ -58,6 +59,21 @@ for o in (so, sn):
 # (استقلال المحاكاة عن الصحافة مُثبَت أيضًا في tests/engine/b39_press.js بمقارنة التشغيل مع/بدون الصحافة.)
 pro, prn = so.pop('press', None), sn.pop('press', None)
 check(pro is not None and prn is not None, 'حالة الصحافة موجودة في الإصدارين (تُستثنى من المقارنة عمدًا: محتوى لا محاكاة)')
+# Build 42 «الحكاية»: S.story طبقة جديدة تُنشأ كسولًا (غائبة في المنشور)، وما يدخل صندوق الوارد من رسائل الحكاية (kind='story') يزيد S.msgId بعددها
+# وتتأخر أرقام الرسائل اللاحقة؛ كل ما عدا ذلك — اللاعبون والدوري والمال والمباريات والعشوائية — يبقى متطابقًا حرفيًا. (الحكاية لا تغيّر اللعبة إلا بجواب المستخدم: tests/engine/b42_story.js)
+sto, stn = so.pop('story', None), sn.pop('story', None)
+check(sto is None and isinstance(stn, dict) and stn.get('b') is not None, 'S.story غائبة في المنشور وتُنشأ كسولًا في الجديد (b=%s، مفترقات مفتوحة %s)' % (stn and stn.get('b'), stn and (stn.get('n'))))
+def strip_story(o, nstory_expected=None):
+    ib = o.get('inbox')
+    if isinstance(ib, list):
+        keep = [m for m in ib if not (isinstance(m, dict) and m.get('kind') == 'story')]
+        o['inbox'] = [{k: v for k, v in m.items() if k != 'id'} if isinstance(m, dict) else m for m in keep]
+        return len(ib) - len(keep)
+    return 0
+ns_o, ns_n = strip_story(so), strip_story(sn)
+mo, mn = so.pop('msgId', None), sn.pop('msgId', None)
+check(ns_o == 0 and ns_n >= 1, 'رسائل الحكاية في الجديد فقط: %d (المنشور: %d)' % (ns_n, ns_o))
+check(mo is not None and mn is not None and mn - mo == ns_n, 'S.msgId زاد بعدد رسائل الحكاية بالضبط (%s → %s، +%d)' % (mo, mn, ns_n))
 d = diff(so, sn)
 check(not d, 'حالة اللعبة (من دون الصحافة) بعد %d أسبوعًا متطابقة بين المنشور والجديد %s' % (WEEKS, d[:6]))
 szo, szn = len(json.dumps(so, sort_keys=True)), len(json.dumps(sn, sort_keys=True))

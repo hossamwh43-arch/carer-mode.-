@@ -52,6 +52,7 @@
     if (S.phase === 'retired') {
       const tot = G.Season.careerTotals();
       h += '<div class="card hl c"><div style="font-size:46px">🏁</div><h2>اعتزلتَ كرة القدم</h2><p class="mut">في الموسم ' + G.Season.label(S.retiredAt.season) + ' بعمر ' + S.retiredAt.age + ' سنة بعد ' + (tot.seasons === 1 ? 'موسم واحد' : tot.seasons === 2 ? 'موسمين' : tot.seasons + (tot.seasons <= 10 ? ' مواسم' : ' موسمًا')) + '، ' + tot.apps + ' مباراة و' + tot.g + ' هدفًا.</p><button class="btn pri" data-a="newCareer">✨ ابدأ مسيرة جديدة</button></div>' + (UI.legacyCard ? UI.legacyCard() : '');
+      h += UI.storyCard ? UI.storyCard() : '';
     }
     h += UI.fifaCard(p) + profileCard(p) + '<div class="card"><h4>🕸️ مخطط سماتك</h4>' + UI.radar(p) + '</div>' + (UI.mediaCard ? UI.mediaCard() : '') + UI.careerCharts(p) + '<h4 style="margin:6px 2px">مسيرتي موسمًا بموسم</h4>' + seasonsTable(p);
     return h;
