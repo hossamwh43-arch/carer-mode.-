@@ -1,0 +1,83 @@
+name: Build Godot APK
+
+# نسخة Godot من اللعبة (تجريبية): فرع منفصل وAPK منفصل بمعرّف حزمة مختلف — لا تؤثر على APK اللعبة الأصلية.
+on:
+  push:
+    branches: ['dev/godot-port']
+    paths: ['godot/**', '.github/workflows/build-godot-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Download Godot 4.3 and Android export templates
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSL -o godot.zip $B/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          curl -fsSL -o tpz.zip $B/Godot_v4.3-stable_export_templates.tpz
+          T=$HOME/.local/share/godot/export_templates/4.3.stable
+          mkdir -p $T
+          unzip -q -j tpz.zip 'templates/android_*' 'templates/version.txt' -d $T
+          ls -la $T
+          echo "GODOT=$PWD/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Configure Godot editor for Android
+        run: |
+          mkdir -p $HOME/.config/godot
+          cat > $HOME/.config/godot/editor_settings-4.3.tres <<EOS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$PWD/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOS
+          sed -i 's/^          //' $HOME/.config/godot/editor_settings-4.3.tres
+          cat $HOME/.config/godot/editor_settings-4.3.tres
+
+      - name: Import project and export debug APK
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          cd godot
+          sed -i "s/^version\/code=.*/version\/code=$RUN_NUMBER/" export_presets.cfg
+          "$GODOT" --headless --import || true
+          mkdir -p build
+          "$GODOT" --headless --export-debug "Android" build/player-career-godot.apk
+          ls -la build
+
+      - name: Verify APK signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs godot/build/player-career-godot.apk | head -20
+          unzip -l godot/build/player-career-godot.apk | grep -E "AndroidManifest|classes.dex|libgodot_android|assets/" | head
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-career-godot-apk
+          path: godot/build/player-career-godot.apk
+
+      - name: Publish pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: godot-${{ github.run_number }}
+          name: "Godot تجريبي ${{ github.run_number }}"
+          prerelease: true
+          body: "نسخة Godot التجريبية (منفصلة عن اللعبة الأصلية). حمّل player-career-godot.apk. لم تُختبر على جهاز أندرويد حقيقي بعد."
+          files: godot/build/player-career-godot.apk

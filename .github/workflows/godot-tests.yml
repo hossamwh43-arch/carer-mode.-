@@ -1,0 +1,54 @@
+name: Godot parity tests
+
+# يفحص نسخة Godot مقابل اللعبة الأصلية (JS). لا يمسّ بناء اللعبة الأصلية ولا اختباراتها.
+on:
+  push:
+    branches: ['dev/godot-port']
+    paths: ['godot/**', '.github/workflows/godot-tests.yml']
+  pull_request:
+    paths: ['godot/**', '.github/workflows/godot-tests.yml']
+  workflow_dispatch:
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Regenerate reference data from the original JS game
+        run: |
+          cd godot
+          node tools/export_data.js
+          node tools/gen_expected.js
+          node tools/gen_engine_expected.js
+
+      - name: Reference data must be in sync with the original game
+        run: git diff --exit-code --stat -- godot/data godot/tests
+
+      - name: Download Godot 4.3
+        run: |
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          echo "GODOT=$PWD/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import project
+        run: |
+          cd godot
+          "$GODOT" --headless --import || true
+
+      - name: RNG parity
+        run: |
+          cd godot
+          "$GODOT" --headless -s res://tests/parity_rng.gd 2>&1 | tee ../rng.log
+          grep -q "ALL PASSED" ../rng.log
+
+      - name: Engine parity (league lineup match)
+        run: |
+          cd godot
+          "$GODOT" --headless -s res://tests/parity_engine.gd 2>&1 | tee ../eng.log
+          grep -q "ALL PASSED" ../eng.log

@@ -1,0 +1,29 @@
+; Player Career Mode — نسخة Godot 4 (المرحلة 0: إثبات الجدوى). الأصل HTML/JS في ../football-career لا يُمسّ.
+config_version=5
+
+[application]
+config/name="مسيرة لاعب — Godot"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+U="*res://scripts/util.gd"
+D="*res://scripts/data.gd"
+
+[display]
+window/size/viewport_width=390
+window/size/viewport_height=844
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+theme/custom_font="res://assets/fonts/DejaVuSans.ttf"
+
+[internationalization]
+locale/fallback="ar"
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
