@@ -39,13 +39,15 @@ def new_game(page, club='ath', pos='CM', age=19, seed=12, start=True):
     page.goto(URL); page.wait_for_selector('#app')
     ev(page, "localStorage.clear()")
     page.goto(URL); page.wait_for_selector('#app')
-    ev(page, "G.Season.newGame({name:'حسام الموصلي',nat:'IQ',age:%d,pos:'%s',h:178,w:72,foot:'R',look:{skin:2,hair:0,style:0,beard:0,band:0},num:8,clubId:'%s',seed:%d,diff:'normal'}); G.S.tour=9; G.UI.cur='home'; G.UI.sub={}; G.UI.render()" % (age, pos, club, seed))
+    ev(page, "G.Season.newGame({name:'حسام الموصلي',nat:'IQ',age:%d,pos:'%s',h:178,w:72,foot:'R',look:{skin:2,hair:0,style:0,beard:0,band:0},num:8,clubId:'%s',seed:%d,diff:'normal'}); G.S.tour=9; G.UI.prefs.storyNoSim=false; G.UI.cur='home'; G.UI.sub={}; G.UI.render()" % (age, pos, club, seed))
     if start:
         ev(page, "G.S.preLeft=0; G.Season.startSeason(); G.UI.cur='home'; G.UI.render()")
     page.wait_for_timeout(200)
 
 def play_weeks(page, n):
     """يلعب n أسابيع بالمحاكاة السريعة (يحاكي مباراة المستخدم إن وُجدت) ثم يتقدم أسبوعًا."""
+    # Build 42: وضع «حكايتي» يمنع المحاكاة افتراضيًا؛ هذا المساعد يحاكي بأزرار الواجهة فيرفع المنع في الجلسة فقط (اختبار المنع نفسه في b42_story_ui.py)
+    ev(page, "G.UI.prefs.storyNoSim=false")
     for _ in range(n):
         g = 0
         while ev(page, '!!G.Season.pending()') and g < 4:

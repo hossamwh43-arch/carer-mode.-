@@ -140,6 +140,7 @@
     h += '<div class="card"><h3>✨ جودة الرسوميات والحركة</h3><p class="sm mut">المنخفضة تُلغي الحركات والعدّادات والصدى الصوتي وتخفّف الجهد على الهاتف. الحالي: ' + qn[qp] + '</p><div class="chips" role="radiogroup">' +
       ['auto', 'high', 'low'].map((k) => '<button class="chip ' + (qp === k ? 'on' : '') + '" data-a="qualitySet" data-v="' + k + '" role="radio" aria-checked="' + (qp === k) + '">' + ({ auto: 'تلقائي', high: 'عالية', low: 'منخفضة' })[k] + '</button>').join('') + '</div></div>';
     h += '<div class="card"><h3>🎞️ المشاهد السينمائية</h3>' + tgl('scenes', P.scenes !== false, 'مشاهد اللحظات الكبيرة', 'توقيع العقد، رفع الألقاب، الكرة الذهبية، المؤتمر الصحفي، نفق المباريات الكبرى، وداع الاعتزال — قابلة للتخطّي بنقرة') + '</div>';
+    h += '<div class="card"><h3>' + UI.ico('book') + ' وضع حكايتي</h3>' + tgl('storyNoSim', P.storyNoSim !== false, 'منع المحاكاة', 'مفعّل: لا محاكاة للأسابيع ولا للموسم ولا نتيجة فورية — تلعب مبارياتك بنفسك لتعيش قصتك. أطفئه لإعادة المحاكاة.') + '</div>';
     h += '<div class="card"><h3>🔊 الصوت والاهتزاز</h3>' +
       tgl('sound', P.sound !== false, 'المؤثرات الصوتية', 'صافرات وجمهور وأهداف — تُولَّد داخل اللعبة بلا ملفات') +
       tgl('uiSound', P.uiSound !== false, 'أصوات الواجهة', 'نقرات خفيفة عند الأزرار والتبويبات وفتح النوافذ') +
@@ -163,7 +164,7 @@
   };
 
   UI.on('prefToggle', (k) => {
-    if (k !== 'sound' && k !== 'haptics' && k !== 'stage' && k !== 'uiSound' && k !== 'scenes') return false;
+    if (k !== 'sound' && k !== 'haptics' && k !== 'stage' && k !== 'uiSound' && k !== 'scenes' && k !== 'storyNoSim') return false;
     UI.prefs[k] = UI.prefs[k] === false; // الافتراضي مفعّل: غير المعرَّف أو true يصبح false، وfalse يصبح true
     UI.savePrefs();
     if (k === 'sound' && UI.prefs.sound === false && G.Audio) G.Audio.crowd(false);

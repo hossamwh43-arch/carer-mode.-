@@ -23,9 +23,10 @@
     ['key', '⭐', 'قبل مباراة إقصائية'],
     ['dp', '💪', 'تراكم نقاط التطوير'],
     ['role', '📋', 'تغيّر دوري مع الفريق'],
-    ['press', '🎤', 'مؤتمر صحفي ينتظرك']
+    ['press', '🎤', 'مؤتمر صحفي ينتظرك'],
+    ['story', '📖', 'مفترق جديد في حكايتك']
   ];
-  Sim.DEFAULT_RULES = { offers: true, window: true, injury: true, key: true, dp: false, role: false, press: false };
+  Sim.DEFAULT_RULES = { offers: true, window: true, injury: true, key: true, dp: false, role: false, press: false, story: true };
   Sim.STOP_AR = {
     end: 'انتهى الموسم', limit: 'اكتملت المدة المطلوبة', started: 'بدأ الموسم', offers: 'وصلك عرض انتقال جديد',
     window: 'فُتحت نافذة الانتقالات', injury: 'أُصبتَ إصابة تُغيّبك عن عدة مباريات', dp: 'تراكمت لديك نقاط تطوير غير مصروفة',
@@ -271,9 +272,9 @@
       }
       return stopRun(run, S.phase === 'end' ? 'end' : 'blocked');
     }
-    // Build 42: مفترق جديد في الحكاية يوقف المحاكاة دائمًا (قرارك لا يُتخذ بدلًا منك)
-    if (S.story && S.story.pend && S.story.pend.id !== before.story && !G.Story.node(S.story.pend.id).final) return stopRun(run, 'story', 'مفترق جديد في حكايتك: ' + G.Story.node(S.story.pend.id).ttl);
     const R = run.rules;
+    // Build 42: مفترق جديد في الحكاية قاعدة توقف كغيرها (مفعّلة افتراضيًا، تُطفأ من خيارات المحاكاة، ولا تعمل في «حتى نهاية الموسم بلا توقف»)
+    if (R.story && S.story && S.story.pend && S.story.pend.id !== before.story && !G.Story.node(S.story.pend.id).final) return stopRun(run, 'story', 'مفترق جديد في حكايتك: ' + G.Story.node(S.story.pend.id).ttl);
     if (R.offers && newOffers.length) return stopRun(run, 'offers', newOffers.length === 1 ? 'وصلك عرض جديد من ' + cname(newOffers[0].club) : 'وصلتك ' + newOffers.length + ' عروض جديدة');
     if (R.window && !before.win && winNow) return stopRun(run, 'window');
     if (R.injury && injNow >= Sim.INJ_MIN) return stopRun(run, 'injury', 'أُصبتَ وستغيب ' + weeksAr(injNow));

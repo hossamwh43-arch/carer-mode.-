@@ -92,6 +92,7 @@ with sync_playwright() as p:
 
     # 6) أحداث حقيقية: نهاية الأسبوع من الرئيسية
     ev(page, "G.UI.fxClear(); G.UI.cur='home'; G.UI.sub={}; G.UI.render(); window.scrollTo(0,0)"); page.wait_for_timeout(300)
+    ev(page, "G.UI.prefs.storyNoSim=false")
     g = 0
     while ev(page, "!!G.Season.pending()") and g < 3:
         g += 1; ev(page, "G.UI.cur='matches'; G.UI.render()"); page.wait_for_timeout(120)

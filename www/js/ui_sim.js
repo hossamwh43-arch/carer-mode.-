@@ -10,9 +10,12 @@
   const EV_ICON = { inj: '🩹', red: '🟥', susp: '🟨', goal: '⚽', offer: '🔁', window: '🏟️', lvl: '💪', ucl: '⭐', cup: '🏆', role: '📋', award: '🏆', summer: '☀️', press: '🎤', media: '📣' };
 
   // ---------- بطاقة الرئيسية ----------
+  // Build 42: وضع «حكايتي» — المحاكاة (الأسابيع/الموسم/نتيجة فورية) معطّلة افتراضيًا كي تعيش مبارياتك وقصتك بنفسك؛ مفتاح في الإعدادات يعيدها (الكود كله باقٍ)
+  UI.simLocked = () => !!G.Story && UI.prefs.storyNoSim !== false;
   UI.simCard = () => {
     const S = G.S, can = G.Sim.canRun();
     if (!can.ok) return '';
+    if (UI.simLocked()) return S.phase === 'season' ? '<div class="card simcard sim-lock"><div class="row sb"><b>' + UI.ico('book') + ' وضع حكايتي</b><span class="pill y">بلا محاكاة</span></div><div class="sm mut" style="margin:6px 0 0">محاكاة الأسابيع والموسم والنتائج الفورية معطّلة: العب مبارياتك بنفسك لتعيش قصتك أسبوعًا بأسبوع. (تُفعَّل من الإعدادات)</div></div>' : '';
     const rep = S.simReport;
     if (S.phase === 'summer') {
       return '<div class="card simcard"><div class="row sb"><b>⚡ محاكاة</b><span class="pill y">الصيف</span></div>' +
@@ -60,7 +63,7 @@
     return h;
   }
 
-  UI.on('simOpen', () => { UI.sheetRender(sheetHtml); return false; });
+  UI.on('simOpen', () => { if (UI.simLocked()) { UI.toast('المحاكاة معطّلة في وضع حكايتي — العب مبارياتك (تُفعَّل من الإعدادات)'); return false; } UI.sheetRender(sheetHtml); return false; });
   UI.on('simRule', (k) => { UI.prefs.simStop[k] = !UI.prefs.simStop[k]; UI.savePrefs(); });
   UI.on('simOpt', (k) => { UI.prefs[k] = !UI.prefs[k]; UI.savePrefs(); });
   UI.on('simTrain', () => { UI.closeSheet(); UI.cur = 'train'; window.scrollTo(0, 0); });
@@ -68,7 +71,8 @@
   // ---------- التشغيل ----------
   UI.on('simGo', (mode, v2) => {
     if (UI._sim) return false;
-    const P = UI.prefs, none = { offers: false, window: false, injury: false, key: false, dp: false, role: false, press: false };
+    if (UI.simLocked()) { UI.toast('المحاكاة معطّلة في وضع حكايتي — العب مبارياتك'); return false; }
+    const P = UI.prefs, none = { offers: false, window: false, injury: false, key: false, dp: false, role: false, press: false, story: false };
     const opts = { mode, weeks: +v2 || 1, rules: mode === 'season' ? none : Object.assign({}, P.simStop), autoDP: !!P.simAutoDP, rest: P.simRest !== false };
     UI.closeSheet();
     UI.simStart(opts);
