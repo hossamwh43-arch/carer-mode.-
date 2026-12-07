@@ -105,7 +105,7 @@
 
   // ---------- تفضيلات الجهاز (لا تُحفظ مع المسيرة، تبقى حتى لو بدأتَ مسيرة جديدة) ----------
   const PREF_KEY = 'fcc_prefs_v1';
-  UI.prefs = { sound: true, haptics: true, simAutoDP: false, simRest: true, simStop: { offers: true, window: true, injury: true, key: true, dp: false, role: false, press: false } };
+  UI.prefs = { sound: true, haptics: true, simAutoDP: false, simRest: true, storyNoSim: true, simStop: { offers: true, window: true, injury: true, key: true, dp: false, role: false, press: false, story: true } };
   try {
     const raw = localStorage.getItem(PREF_KEY);
     if (raw) { const p = JSON.parse(raw); Object.keys(p).forEach((k) => { if (k === 'simStop') Object.assign(UI.prefs.simStop, p.simStop || {}); else UI.prefs[k] = p[k]; }); }

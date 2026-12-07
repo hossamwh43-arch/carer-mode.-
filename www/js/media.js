@@ -187,21 +187,35 @@
       ]
     }
   };
+  // توافق: K[kind].q يبقى قائمة نصوص الأسئلة (من الأطر إن وُجدت)
+  Object.keys(K).forEach((k) => { if (G.MediaQ && G.MediaQ[k]) K[k].q = G.MediaQ[k].map((f) => f.q); });
   Media.KINDS = K;
   Media.TAG_AR = { safe: 'آمن', bold: 'جريء', fiery: 'مثير' };
 
   const fill = (s, ctx) => String(s).replace(/\{(\w+)\}/g, (_, k) => (ctx[k] != null ? ctx[k] : ''));
   const ctxOf = (pr) => {
     const S = G.S, u = P(S.user), c = pr.ctx || {};
-    return { opp: c.opp && C(c.opp) ? C(c.opp).name : (c.oppName || ''), club: C(u.club) ? C(u.club).name : '', g: c.g || 0, stage: c.stage ? (G.Ucl.STAGE_AR[c.stage] || G.STAGE_NT_AR[c.stage] || '') : '', score: c.sc || '', name: sur(u) };
+    const nt = c.comp === 'NT';
+    return { opp: c.opp && C(c.opp) ? C(c.opp).name : (c.oppName || ''), club: C(u.club) ? C(u.club).name : '', g: c.g || 0, stage: c.stage ? (nt ? (G.STAGE_NT_AR[c.stage] || G.Ucl.STAGE_AR[c.stage] || '') : (G.Ucl.STAGE_AR[c.stage] || G.STAGE_NT_AR[c.stage] || '')) : '', score: c.sc || '', name: sur(u),
+      tour: c.comp === 'UEL' ? 'الدوري الأوروبي' : nt ? 'البطولة' : 'دوري الأبطال', team: nt ? 'المنتخب' : (C(u.club) ? C(u.club).name : ''), n: c.n || '', ms: c.ms || '' };
   };
-  Media.question = (pr) => fill(K[pr.kind].q[pr.v % K[pr.kind].q.length], ctxOf(pr));
+  // نتيجة المباراة من سياقها (للحفظات القديمة بلا res تُستنتج من النتيجة «له-عليه»)
+  const resOf = (c) => { if (c.res) return c.res; const m = /^(\d+)-(\d+)$/.exec(c.sc || ''); return m ? (+m[1] > +m[2] ? 'w' : +m[1] < +m[2] ? 'l' : 'd') : ''; };
+  // Build 43: لكل سؤال «إطار» بأجوبته الخاصة وشرط ظهور يناسب حالة المباراة (js/media_q.js) — السؤال والخيارات من الإطار نفسه دائمًا
+  const frameOf = (pr) => {
+    const F = (G.MediaQ && G.MediaQ[pr.kind]) || [], c = Object.assign({}, pr.ctx || {}); c.res = resOf(c);
+    let ok = F.filter((f) => { try { return !f.w || f.w(c); } catch (e) { return !f.w; } });
+    if (!ok.length) ok = F.filter((f) => !f.w);
+    return ok.length ? ok[pr.v % ok.length] : null;
+  };
+  Media.question = (pr) => { const f = frameOf(pr); return fill(f ? f.q : K[pr.kind].q[pr.v % K[pr.kind].q.length], ctxOf(pr)); };
   Media.outlet = (pr) => OUTLETS[pr.o % OUTLETS.length];
   // خيارات المؤتمر مع الخطر الفعلي (يتأثر بعلاقتك بالصحافة)
   Media.options = (pr) => {
     const m = Media.get(), ctx = ctxOf(pr);
     const adj = m.mood < -15 ? 0.08 : m.mood > 15 ? -0.06 : 0;
-    return K[pr.kind].o.map((o) => ({ id: o.id, tag: o.tag, ar: fill(o.ar, ctx), risk: o.risk ? clamp(o.risk + adj, 0.03, 0.7) : 0, ok: o.ok, bad: o.bad, okT: o.okT, badT: o.badT }));
+    const fr = frameOf(pr);
+    return K[pr.kind].o.map((o, i) => ({ id: o.id, tag: o.tag, ar: fill(fr && fr.a[i] ? fr.a[i] : o.ar, ctx), risk: o.risk ? clamp(o.risk + adj, 0.03, 0.7) : 0, ok: o.ok, bad: o.bad, okT: o.okT, badT: o.badT }));
   };
 
   // ---------- بعد كل مباراة للمستخدم ----------
@@ -230,12 +244,12 @@
 
     // 3) المؤتمر الصحفي
     const key = sum.fixId + '|' + S.season;
-    let kind = null;
+    let kind = null, msLabel = '';
     const stageWin = gf > ga;
     if (played && sum.red) kind = 'red';
     else if (played && sum.g >= 3) kind = 'hat';
     else if (played && knock && (stage === 'final' || stage === 'sf' || stageWin || h01(seedOf() + '|big|' + key) < 0.5)) kind = 'big';
-    else if (played && sum.g > 0 && milestoneHit(sum.g) && h01(seedOf() + '|mile|' + key) < 0.8) kind = 'mile';
+    else if (played && sum.g > 0 && (msLabel = milestoneHit(sum.g)) && h01(seedOf() + '|mile|' + key) < 0.8) kind = 'mile';
     else if (played && (sum.motm || r >= 8.3 || sum.g + sum.as >= 2)) kind = 'star';
     else if (played && sum.g > 0 && runLen() >= 3 && h01(seedOf() + '|run|' + key) < 0.7) kind = 'run';
     else if (played && sum.mins >= 45 && r < 5.7) kind = 'flop';
@@ -249,7 +263,7 @@
       m.lastIdx = idx;
       if (m.press) m.stat.skip++; // مؤتمر سابق لم يُجَب
       m.press = { id: (m.pid = (m.pid || 0) + 1), w: S.week, s: S.season, kind, fixId: sum.fixId, v: Math.floor(h01(seedOf() + '|v|' + key) * 30), o: Math.floor(h01(seedOf() + '|o|' + key) * 30),
-        ctx: { opp, oppName: oc, g: sum.g, as: sum.as, r: sum.rating, sc: gf + '-' + ga, stage, comp: sum.comp } };
+        ctx: { opp, oppName: oc, g: sum.g, as: sum.as, r: sum.rating, sc: gf + '-' + ga, stage, comp: sum.comp, res: gf > ga ? 'w' : gf < ga ? 'l' : 'd', n: kind === 'run' ? runLen() : 0, ms: kind === 'mile' ? msLabel : '' } };
     }
     return kind;
   };
@@ -258,8 +272,11 @@
   function milestoneHit(g0) {
     try {
       const u = P(G.S.user), car = G.Season.careerTotals(), sg = ((u.st.lg || [])[1] || 0) + ((u.st.uc || [])[1] || 0) + ((u.st.cp || [])[1] || 0);
-      return [1, 10, 25, 50, 100, 150, 200, 250, 300].some((m) => car.g - g0 < m && car.g >= m) || [10, 20, 30].some((m) => sg - g0 < m && sg >= m);
-    } catch (e) { return false; }
+      const cm = [1, 10, 25, 50, 100, 150, 200, 250, 300].find((m) => car.g - g0 < m && car.g >= m);
+      if (cm) return cm === 1 ? 'هدفك الأول في مسيرتك' : 'هدفك رقم ' + cm + ' في مسيرتك';
+      const sm = [10, 20, 30].find((m) => sg - g0 < m && sg >= m);
+      return sm ? 'هدفك رقم ' + sm + ' هذا الموسم' : '';
+    } catch (e) { return ''; }
   }
   // طول سلسلة المباريات المتتالية بهدف (من سجلّ المباريات: الأحدث أولًا)
   function runLen() {

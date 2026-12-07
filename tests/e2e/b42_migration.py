@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page.goto(URL); page.wait_for_selector('.cine, #app'); page.wait_for_timeout(700)
     now = ev(page, STATE)
     check(all(now[k] == st[k] for k in now), 'نفس التقدّم واللاعبين والرصيد بعد التحميل: %s' % now)
-    check(float(ev(page, 'G.VERSION')) >= 4.14 and ev(page, 'G.BUILD') == 'Build 42', 'النسخة الجديدة: %s / %s (≥ 4.14)' % (ev(page, 'G.VERSION'), ev(page, 'G.BUILD')))
+    check(float(ev(page, 'G.VERSION')) >= 4.14 and ev(page, 'G.BUILD').startswith('Build 4'), 'النسخة الجديدة: %s / %s (≥ 4.14)' % (ev(page, 'G.VERSION'), ev(page, 'G.BUILD')))
     check(ev(page, "JSON.stringify(G.S.press)") == press_old, 'حالة الصحافة (S.press) مطابقة حرفيًا للمحفوظ في Build 41')
     check(ev(page, "G.Press.get().feed.map(a=>a.h)") == feed_old, 'كل الأخبار القديمة بنصوصها (%d)' % len(feed_old))
     check(ev(page, "JSON.stringify((G.S.inbox||[]).map(m=>[m.id,m.kind,m.title]))") == inbox_old, 'صندوق الرسائل القديم بنصوصه كما هو (%d رسالة)' % len(json.loads(inbox_old)))

@@ -286,6 +286,7 @@
   UI.on('playMatch', (fixId, mode) => {
     const S = G.S;
     if (S.active) { UI.cur = 'match'; UI.mv = { phase: 'live', speed: 1, paused: false }; return; }
+    if (mode === 's' && UI.simLocked && UI.simLocked()) { UI.toast('النتيجة الفورية معطّلة في وضع حكايتي — العب المباراة'); return false; }
     const fix = G.Season.findFix(fixId);
     if (!fix || fix.played) { UI.toast('هذه المباراة لُعبت بالفعل'); return; }
     const m = G.Season.startMatch(fixId);

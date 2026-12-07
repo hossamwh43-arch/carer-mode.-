@@ -57,11 +57,11 @@
       return '<div class="card nm"><div class="row sb"><h3>مباراة منتخبك</h3>' + pill(stageNow(I), 'b') + '</div><div class="sm mut">' + esc(UI.fixLabel(pf)) + '</div>' + UI.fixLine(pf, true) +
         '<div class="notice" style="margin-top:8px">🗒️ ' + esc(u.roleInfo ? u.roleInfo.text : 'منتخب ' + G.Intl.name(u.nat)) + '</div>' +
         '<button class="btn pri" data-a="playMatch" data-v="' + pf.id + '" data-v2="i">' + (act ? '🎮 العب المباراة (تفاعلي)' : '👁️ شاهد المباراة') + '</button>' +
-        '<button class="btn" data-a="playMatch" data-v="' + pf.id + '" data-v2="s">⚡ محاكاة المباراة (نتيجة فورية)</button>' +
-        '<button class="btn" data-a="intlAll">⏩ محاكاة بقية البطولة كاملة</button></div>';
+        ((UI.simLocked && UI.simLocked()) ? '' : '<button class="btn" data-a="playMatch" data-v="' + pf.id + '" data-v2="s">⚡ محاكاة المباراة (نتيجة فورية)</button>' +
+        '<button class="btn" data-a="intlAll">⏩ محاكاة بقية البطولة كاملة</button>') + '</div>';
     }
     return '<div class="card"><h3>' + esc(stageNow(I)) + '</h3><p class="sm mut">' + (I.user.qualified && I.user.called && !G.Intl.userAvail() ? 'أنت غير جاهز للمشاركة (إصابة/إيقاف) — ستُحاكى مباريات منتخبك بدونك.' : I.user.qualified ? 'لا مباراة لمنتخبك الآن.' : 'منتخبك خارج البطولة — يمكنك المتابعة أو محاكاتها.') + '</p>' +
-      '<button class="btn pri" data-a="intlRun">⏭ تقدّم (يوم ← مباراة منتخبك التالية)</button><button class="btn" data-a="intlAll">⏩ محاكاة البطولة كاملة</button></div>';
+      '<button class="btn pri" data-a="intlRun">⏭ تقدّم (يوم ← مباراة منتخبك التالية)</button>' + ((UI.simLocked && UI.simLocked()) ? '' : '<button class="btn" data-a="intlAll">⏩ محاكاة البطولة كاملة</button>') + '</div>';
   }
 
   // ---------- حالة منتخبك ----------
@@ -185,7 +185,7 @@
     if (S.active && S.active.fixId && S.active.fixId.indexOf('NT') === 0) h += '<button class="btn pri" data-a="resumeMatch">▶ متابعة المباراة</button>';
     else if (pf) h += '<button class="btn pri" data-a="playMatch" data-v="' + pf.id + '" data-v2="i">🎮 العب مباراة المنتخب</button><button class="btn" data-a="playMatch" data-v="' + pf.id + '" data-v2="s">⚡ محاكاة المباراة</button>';
     else h += '<button class="btn pri" data-a="intlRun">⏭ تقدّم في البطولة</button>';
-    h += '<div class="grid2"><button class="btn" data-a="go" data-v="intl">📋 صفحة البطولة</button><button class="btn" data-a="intlAll">⏩ محاكاة كاملة</button></div></div>';
+    h += '<div class="grid2"><button class="btn" data-a="go" data-v="intl">📋 صفحة البطولة</button>' + ((UI.simLocked && UI.simLocked()) ? '' : '<button class="btn" data-a="intlAll">⏩ محاكاة كاملة</button>') + '</div></div>';
     return h;
   };
 
@@ -198,6 +198,7 @@
     else if (G.Intl.pending()) UI.toast('مباراة منتخبك جاهزة');
   });
   UI.on('intlAll', () => {
+    if (UI.simLocked && UI.simLocked()) { UI.toast('المحاكاة معطّلة في وضع حكايتي — العب مباريات منتخبك'); return false; }
     UI.confirm('محاكاة البطولة كاملة؟', 'ستُحاكى كل المباريات المتبقية' + (G.Intl.pending() ? ' بما فيها مباريات منتخبك (يُحسب أداؤك فيها)' : '') + ' ولن تتمكن من لعبها يدويًا.', () => {
       G.Intl.autoFinish(); G.Save.save();
       UI.toast('انتهت ' + G.S.intl.name);

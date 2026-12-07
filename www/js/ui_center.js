@@ -53,7 +53,7 @@
       const act = u.role === 'starter' || u.role === 'rotation' || u.role === 'bench';
       if (u.role === 'injured' || u.role === 'suspended') h += '<div class="notice bad" style="margin-top:10px">' + (u.role === 'injured' ? 'أنت مصاب ولن تشارك' : 'أنت موقوف ولن تشارك') + ' — يمكنك مشاهدة المباراة أو محاكاتها.</div>';
       h += '<button class="btn pri nm-go' + (imp.lvl ? ' pulse' : '') + '" data-a="playMatch" data-v="' + fix.id + '" data-v2="i">' + UI.ico(act ? 'gamepad' : 'eye') + ' ' + (act ? 'العب المباراة' : 'شاهد المباراة') + '</button>' +
-        '<button class="btn sm nm-sim" data-a="playMatch" data-v="' + fix.id + '" data-v2="s">' + UI.ico('bolt') + ' محاكاة كاملة (نتيجة فورية)</button>';
+        (UI.simLocked && UI.simLocked() ? '' : '<button class="btn sm nm-sim" data-a="playMatch" data-v="' + fix.id + '" data-v2="s">' + UI.ico('bolt') + ' محاكاة كاملة (نتيجة فورية)</button>');
     }
     if (opt.pred && UI.predCard) h += UI.predCard(fix);
     return h + '</section>';

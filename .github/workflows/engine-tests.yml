@@ -53,3 +53,5 @@ jobs:
         run: node tests/engine/b41_arcs.js
       - name: الحكاية — قصة حياة بنهايات متعددة — المحتوى، بلوغ كل النهايات العشر، التوقيت، مسيرة 13 موسمًا، التجاهل، الحتمية، حفظ قديم (Build 42)
         run: node tests/engine/b42_story.js
+      - name: أسئلة المؤتمرات الصحفية المنطقية — أجوبة كل سؤال وشروط الحالة وحفظ قديم (Build 43)
+        run: node tests/engine/b43_press_q.js

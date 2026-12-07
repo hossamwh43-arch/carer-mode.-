@@ -13,6 +13,7 @@ def run(b, which):
     ev(page, "G.Season.newGame({name:'حسام الموصلي',nat:'IQ',age:19,pos:'CM',h:178,w:72,foot:'R',look:{skin:2,hair:0,style:0,beard:0,band:0},num:8,clubId:'ath',seed:12,diff:'normal'}); G.S.tour=9; G.UI.cur='home'; G.UI.sub={}; G.UI.render()")
     ev(page, "G.S.preLeft=0; G.Season.startSeason(); G.UI.cur='home'; G.UI.render()"); page.wait_for_timeout(200)
     # المحاكاة بأفعال الواجهة نفسها (محاكاة سريعة للمباراة ثم تقدّم أسبوع)
+    ev(page, "G.UI.prefs.storyNoSim=false")
     for _ in range(WEEKS):
         g = 0
         while ev(page, '!!G.Season.pending()') and g < 4:
