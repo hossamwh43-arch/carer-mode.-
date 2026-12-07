@@ -7,7 +7,7 @@ const S = G.S, U = G.U;
 const ids = Object.keys(S.clubs).filter((id) => S.clubs[id].lg === 'ESP1');
 const snap = { user: S.user, season: S.season, clubs: S.clubs, players: S.players };
 const sdir = path.join(__dirname, '..', 'tests');
-fs.writeFileSync(path.join(sdir, 'state_s12.json'), JSON.stringify(snap));
+fs.writeFileSync(path.join(__dirname, '..', 'data', 'state_s12.json'), JSON.stringify(snap));
 // التشكيلات تُحسب على اللقطة النظيفة (قبل المحاكاة) لأن المحاكاة تغيّر الإصابات
 const lineups = ids.map((id) => { const l = G.Lineup.forClub(id, { noise: 0 }); const r = G.Lineup.ratings(l.xi); return [id, l.xi.map((x) => x.id + ':' + x.slot), l.bench, r.A, r.D, r.M, r.gk]; });
 U.seed(777);

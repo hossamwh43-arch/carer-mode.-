@@ -7,7 +7,7 @@ func ok(c: bool, m: String) -> void:
 func close(a, b) -> bool:
 	return absf(float(a) - float(b)) <= 1e-9 * maxf(1.0, absf(float(b)))
 func _init() -> void:
-	var snap: Dictionary = Eng.read_json("res://tests/state_s12.json")
+	var snap: Dictionary = Eng.read_json("res://data/state_s12.json")
 	var exp: Dictionary = Eng.read_json("res://tests/expected_engine.json")
 	var E := Eng.new(Eng.read_json("res://data/game_data.json"), Eng.read_json("res://data/tunables.json"))
 	E.S = {"players": snap.players, "clubs": snap.clubs, "user": snap.user, "season": snap.season}
